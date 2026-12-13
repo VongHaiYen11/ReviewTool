@@ -125,7 +125,9 @@ nav.tabs .c.e{background:var(--redbg);color:var(--red)}
 .canvas polygon{fill:transparent;stroke:#ffd400;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .canvas polygon:hover{fill:rgba(255,212,0,.18)}
 .canvas polygon.bbox-review{stroke:#ff5959;stroke-width:2.5;stroke-dasharray:5 3}
-.canvas polygon.on{stroke:#68ddff;stroke-width:2.5}
+.canvas svg.focus-box polygon:not(.on){display:none}
+.ocr-record[inert]{opacity:.55}
+.canvas svg polygon.on{stroke:#68ddff;stroke-width:2.5}
 .canvas polygon.bbox-review.on{stroke:#ff5959;stroke-width:3.5}
 .box-review{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--mute)}
 .box-review strong{color:var(--ink)}
@@ -218,6 +220,30 @@ th{font-size:12px;color:var(--mute);font-weight:600}
  .fl-list li{grid-template-columns:90px minmax(0,1fr)}.fl-list .what,.fl-list .why{grid-column:1/3}
 }
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
+/* gọn phần trên tab Mẫu OCR để khung ảnh cao hơn */
+header.compact{padding:8px 24px 0}
+header.compact .top{align-items:center;gap:6px 20px}
+header.compact .tl{align-items:center}
+header.compact .tl>div{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+header.compact .code{font-size:12px;order:2}
+header.compact .ttl{font-size:21px;line-height:1.2;margin:0}
+header.compact .figs{gap:4px 16px}
+header.compact .figs div{flex-direction:row;align-items:baseline;gap:5px}
+header.compact .figs b{font-size:16px}
+header.compact .figs span{font-size:12px}
+header.compact nav.tabs{margin-top:2px}
+header.compact nav.tabs button{padding:5px 12px;min-height:30px;font-size:14px}
+#view.split{padding-top:10px}
+.ocrbar{margin-bottom:8px;gap:6px 14px;font-size:12px}
+.ocrbar .chips button{min-height:28px;padding:2px 9px;font-size:12.5px}
+.stagebar{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-bottom:6px}
+.stagebar .imgs{margin:0}
+.stagebar .image-verdict{margin:0;font-size:12.5px;white-space:nowrap}
+.box-review{min-height:30px;margin-bottom:6px;gap:4px 8px;font-size:12.5px;flex-wrap:nowrap;overflow-x:auto}
+.box-review strong{white-space:nowrap;font-size:13px}
+.box-review button,.box-review .bbox-vote button{min-height:28px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
+.box-review .bbox-vote{flex:none;flex-wrap:nowrap}
+.box-review select{min-height:28px;padding:2px 6px;max-width:180px}
 /* so sánh nhóm: một thang chung cho mỗi chỉ số */
 .cmpw{max-width:1180px}
 .cmpw h2{font-size:28px;line-height:1.15;margin:4px 0 6px;font-weight:700;letter-spacing:-.01em}
@@ -545,13 +571,14 @@ function toggleSide() {
 }
 if (localStorage.getItem('cv11-side') === '0') document.getElementById('app').classList.add('collapsed');
 function renderHead() {
-  if (!cur) { $('#head').innerHTML = `<div class="top" style="padding-bottom:10px;min-height:10px">${toggleBtn()}</div>`; return; }
+  if (!cur) { $('#head').classList.remove('compact'); $('#head').innerHTML = `<div class="top" style="padding-bottom:10px;min-height:10px">${toggleBtn()}</div>`; return; }
   const x = cur, f = flags(x.code);
   const cnt = k => Object.keys(f).filter(z => z[0] === k).length;
   const figs = ds === 'd1'
     ? [[num(x.patches.length), 'patch'], [pct(x.acc), 'OCR khớp nhãn'], [countKind(x.code, 'b'), 'bbox không đạt', countKind(x.code, 'b')], [countKind(x.code, 'i'), 'ảnh không đạt', countKind(x.code, 'i')], [x.patches.filter(p => isEligible(x.code, p.id)).length, 'đủ điều kiện']]
     : [[num(x.sent.length || x.align.length), 'câu'], x.rate != null ? [pct(x.rate), 'khớp âm tiết', x.rate < 1] : [pct(x.cntRate), 'câu đủ âm tiết', x.cntRate < 1], [x.f, 'kiểm tra trượt', x.f], [nFlags(x.code), 'mẫu gắn cờ', nFlags(x.code)]];
   const badge = { ocr: cnt('b') + cnt('q'), align: cnt('a'), nghia: cnt('n'), check: x.f };
+  $('#head').classList.toggle('compact', tab === 'ocr');
   $('#head').innerHTML = `
   <div class="top">
     <div class="tl">${toggleBtn()}<div>
@@ -614,13 +641,13 @@ function bboxButtons(k) {
 
 function bboxEditor(k) {
   const im = cur.images[img];
-  if (k == null) return '<span>Chọn một khung trên ảnh để đánh giá độ sát chữ.</span>';
+  if (k == null) return '<span class="sm">Chọn một khung trên ảnh để đánh giá độ sát chữ.</span>';
   const key = bboxKey(im, k), reason = flags(cur.code)[key], patch = cur.byBox[img][k];
   return `<strong>BBox ${k + 1}${patch ? ' · ' + esc(patch.id) : ''}</strong>
     ${bboxButtons(k)}
     ${reason ? `<select data-bbox-review="${esc(key)}" aria-label="Độ sát của bbox ${k + 1}">
       <option value="BBox không đạt">Lý do (tùy chọn)</option>${options(bboxReasons, reason)}
-    </select>` : ''}<button data-zoom-box="${k}">Phóng khung</button>`;
+    </select>` : ''}<button data-zoom-box="${k}">Phóng</button><button data-act="clear-box" title="Bỏ chọn để chọn khung khác (hoặc bấm lại khung, hoặc Esc)">Bỏ chọn</button>`;
 }
 
 function vOCR(x) {
@@ -636,18 +663,19 @@ function vOCR(x) {
   const filters = [['all', 'Tất cả', ps.length], ['diff', 'OCR khác nhãn / thiếu nhãn', diffRows.length], ['bbox', 'BBox không đạt', marked.length], ['quality', 'Chưa đủ điều kiện chấm', ineligible.length]];
   if (legacy.length) filters.push(['legacy', 'Đã gắn cờ', legacy.length]);
   const [w, h] = im.size || [1000, 1000];
-  return `<div class="src"><b>Nhãn</b> lấy từ cột SinomChar và <b>OCR thô</b> lấy từ cột OCR trong Excel. Tên cột của bài nộp hiện trên từng dòng.</div>
-  <div class="bar"><div class="chips" role="group" aria-label="Lọc mẫu OCR">
+  return `<div class="bar ocrbar"><div class="chips" role="group" aria-label="Lọc mẫu OCR">
     ${filters.map(([key, label, count]) => `<button data-show="${key}" aria-pressed="${show === key}">${label} <span class="cnt">${num(count)}</span></button>`).join('')}
-    </div><span class="legend"><span><i class="r">Đỏ</i> chữ OCR sai hoặc thừa</span><span><i class="b">Xanh</i> chữ nhãn bị thiếu</span></span></div>
+    </div><span class="legend" title="Nhãn lấy từ cột SinomChar, OCR thô lấy từ cột OCR trong Excel. Tên cột của bài nộp hiện trên từng dòng."><span><i class="r">Đỏ</i> OCR sai/thừa</span><span><i class="b">Xanh</i> nhãn bị thiếu</span></span></div>
   <div class="ocr">
     <div class="stage">
+      <div class="stagebar">
       ${x.images.length > 1 ? `<div class="imgs">${x.images.map((image, k) => {
         const nb = image.boxes.filter((_, i) => bboxKey(image, i) in f).length;
         const nq = patchesOf(x, k).filter(p => 'q:' + p.id in f).length;
         return `<button data-img="${k}" aria-pressed="${k === img}">${esc(image.name)}${imageKey(image) in f ? ' · Không đạt' : ''}${nb || nq ? ` · ${nb} bbox / ${nq} record` : ''}</button>`;
       }).join('')}</div>` : ''}
-      <label class="image-verdict"><input type="checkbox" data-image-verdict ${imageKey(im) in f ? 'checked' : ''}> Ảnh không đạt · ${esc(im.name)}</label>
+      <label class="image-verdict" title="${esc(im.name)}"><input type="checkbox" data-image-verdict ${imageKey(im) in f ? 'checked' : ''}> Ảnh không đạt${x.images.length > 1 ? '' : ' · ' + esc(im.name)}</label>
+      </div>
       <div class="box-review" id="box-review">${bboxEditor(null)}</div>
       ${show === 'bbox' && marked.length ? `<div class="imgs" aria-label="BBox đã đánh dấu">${marked.map(k => `<button data-pick-box="${k}">BBox ${k + 1}</button>`).join('')}</div>` : ''}
       <div class="viewer" id="viewer">
@@ -962,6 +990,10 @@ function mark(key, quiet) {
   const p = rowKey?.startsWith('p:') ? cur.patches.find(q => q.id === rowKey.slice(2)) : null;
   const k = box?.image === img ? box.box : p && (p.img ?? 0) === img ? p.box : null;
   svg.querySelectorAll('polygon').forEach(q => q.classList.toggle('on', +q.dataset.box === k));
+  svg.classList.toggle('focus-box', k != null);
+  for (const row of document.querySelectorAll('.ocr-record')) row.inert = k != null && row.dataset.key !== rowKey;
+  for (const button of document.querySelectorAll('[data-pick-box]')) button.disabled = k != null && +button.dataset.pickBox !== k;
+  for (const button of document.querySelectorAll('[data-img]')) button.disabled = k != null;
   boxLabel(k);
   $('#box-review').innerHTML = bboxEditor(k);
   if (k != null && !quiet) vReveal(cur.images[img].boxes[k]);
@@ -1078,7 +1110,7 @@ document.addEventListener('click', e => {
     if (vMoved) { vMoved = false; return; }
     const z = e.target.closest('[data-z]');
     if (z) { if (z.dataset.z === 'fit') vFit(); else vZoom(z.dataset.z === 'in' ? 1.4 : 1 / 1.4); return; }
-    if (!e.target.closest('polygon')) { mark(null); return; }
+    if (!e.target.closest('polygon')) { if (!$('#canvas svg.focus-box')) mark(null); return; }
   }
   if (e.target.id === 'refreshCmp') { SUMMARY = null; return render(); }
   const t = e.target.closest('button,[data-c],[data-go],[data-grp],polygon,[data-key]');
@@ -1089,7 +1121,7 @@ document.addEventListener('click', e => {
   if (d.go) { const [c, tb, k] = d.go.split('|'); return open(c, tb, k); }
   if (d.c !== undefined) return open(d.c);
   if (d.t) { tab = d.t; show = 'all'; hash(); return render(); }
-  if (d.img !== undefined) { img = +d.img; sel = null; return render(); }
+  if (d.img !== undefined) { if ($('#canvas svg.focus-box')) return; img = +d.img; sel = null; return render(); }
   if (d.show) { show = d.show; sel = null; return render(); }
   if (d.vote) {
     const k = Number(d.k), key = bboxKey(cur.images[img], k), unit = rec(cur.code);
@@ -1101,7 +1133,12 @@ document.addEventListener('click', e => {
     persist(); render(true);
     return;
   }
-  if (d.pickBox !== undefined || d.box !== undefined) return pickBox(Number(d.pickBox ?? d.box));
+  if (d.act === 'clear-box') return mark(null);
+  if (d.pickBox !== undefined || d.box !== undefined) {
+    const k = Number(d.pickBox ?? d.box);
+    if ($('#canvas polygon.on')?.dataset.box === String(k)) return mark(null);
+    return pickBox(k);
+  }
   if (d.zoomBox !== undefined) return zoomBox(+d.zoomBox);
   if (d.act === 'menu') return toggleSide();
   if (d.flag) return toggleFlag(d.flag);
@@ -1110,7 +1147,7 @@ document.addEventListener('click', e => {
     document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', b === t));
     return renderList();
   }
-  if (d.key && !e.target.closest('input,select,summary')) mark(d.key);
+  if (d.key && !e.target.closest('input,select,summary')) mark(tab === 'ocr' && t.classList.contains('on') ? null : d.key);
 });
 $('#home').onclick = () => { if (!D) return; page = 'group'; cur = null; $('#side').classList.remove('open'); hash(); render(); };
 $('#cmpBtn').onclick = () => { page = 'compare'; SUMMARY = null; $('#side').classList.remove('open'); hash(); render(); };
@@ -1155,6 +1192,7 @@ document.addEventListener('mouseover', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.dataset?.grp) { loadGroup(e.target.dataset.grp); return; }
+  if (e.key === 'Escape' && $('#canvas svg.focus-box')) { e.target.blur?.(); mark(null); return; }
   if (e.target.closest('input,textarea,select')) { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.key === 'Escape' && sel) { mark(null); return; }
   if (e.key === '[') { toggleSide(); return; }
@@ -1163,6 +1201,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); open(S[Math.min(S.length - 1, i + 1)].code); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); open(S[Math.max(0, i - 1)].code); }
   else if ((e.key === 'j' || e.key === 'k') && cur) {
+    if ($('#canvas svg.focus-box')) return;
     const rows = [...document.querySelectorAll('#view [data-key]')];
     let j = rows.findIndex(n => n.classList.contains('on'));
     j = e.key === 'j' ? Math.min(rows.length - 1, j + 1) : Math.max(0, j - 1);

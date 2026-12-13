@@ -57,7 +57,7 @@ Bên dưới là hai nút **Dataset 1** và **Dataset 2** để chuyển phần 
 
 Mỗi đơn vị chấm là một mặt bia. Nếu nhóm để nhiều ảnh chung một thư mục thì mỗi ảnh là một đơn vị.
 
-**Tab Mẫu OCR** hiển thị các bbox từ `det_gt.txt` trên ảnh gốc và record tương ứng với mỗi ảnh cắt. Bấm khung hoặc record để định vị, rồi dùng **Phóng khung** để kiểm tra phần chữ và dòng bên cạnh.
+**Tab Mẫu OCR** hiển thị các bbox từ `det_gt.txt` trên ảnh gốc và record tương ứng với mỗi ảnh cắt. Bấm khung hoặc record để chỉ hiện bbox đang chọn. Dùng **Phóng khung** để xem kỹ. Bấm lại khung, bấm vùng trống, chọn **Bỏ chọn** hoặc nhấn `Esc` để hiện lại tất cả bbox.
 
 - **Ảnh không đạt.** Tick ô ngay trên ảnh gốc để đánh dấu toàn bộ ảnh đang mở. Mỗi ảnh trong đơn vị có kết quả riêng.
 - **BBox.** Chọn **Đạt** hoặc **Không đạt** bên cạnh mỗi patch, hoặc bấm trực tiếp vào khung trên ảnh để chấm. BBox mặc định là **Đạt**. Chọn **Đạt** hoặc bấm lại **Không đạt** để bỏ dấu lỗi. Bbox không đạt có thể kèm lý do.
