@@ -14,6 +14,7 @@
 --bg:light-dark(#ffffff,#121315);--side:light-dark(#f6f6f4,#18191c);--ink:light-dark(#17171a,#ececec);--mute:light-dark(#6c6c70,#9a9aa0);
 --line:light-dark(#e7e7e4,#2a2b30);--soft:light-dark(#f1f1ee,#1f2024);
 --red:light-dark(#d1121f,#ff6262);--redbg:light-dark(#fde8e8,#3a1d1f);--blue:light-dark(#1446d8,#82a6ff);--bluebg:light-dark(#e6ecff,#1c2440);
+--amber:light-dark(#8a5100,#ffbd62);--amberbg:light-dark(#fff1d8,#392b18);
 --ok:light-dark(#0b7a43,#4fd08a);--hi:light-dark(#fff1b8,#4a4020);
 --han:"Noto Serif TC","Songti TC","PMingLiU","MingLiU-ExtB","SimSun-ExtB","Noto Serif CJK TC",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -123,21 +124,33 @@ nav.tabs .c.e{background:var(--redbg);color:var(--red)}
 .canvas svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .canvas polygon{fill:transparent;stroke:#ffd400;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .canvas polygon:hover{fill:rgba(255,212,0,.18)}
-.canvas polygon.fl{stroke:#ff3b30;stroke-width:2.5;fill:rgba(255,59,48,.15)}
-.canvas polygon.on{fill:rgba(255,212,0,.12);stroke:#ff3b30;stroke-width:2.5}
-.canvas svg.solo polygon:not(.on){display:none}
+.canvas polygon.bbox-review{stroke:#ff5959;stroke-width:2.5;stroke-dasharray:5 3}
+.canvas polygon.on{stroke:#68ddff;stroke-width:2.5}
+.canvas polygon.bbox-review.on{stroke:#ff5959;stroke-width:3.5}
+.box-review{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--mute)}
+.box-review strong{color:var(--ink)}
+.box-review select{max-width:100%;min-height:34px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:4px 6px;font-size:13px}
+.box-review button{font-size:13px;min-height:34px;padding:4px 8px}
 .blabel{position:absolute;display:flex;align-items:center;justify-content:space-around;background:rgba(255,255,255,.95);color:#111;font-family:var(--han);font-weight:500;line-height:1;border:1px solid #ff3b30;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.45);pointer-events:none}
 .blabel.v{flex-direction:column}.blabel.h{flex-direction:row-reverse}
 .blabel[hidden]{display:none}
 .vtools{position:absolute;right:8px;top:8px;display:flex;gap:4px;align-items:center}
 .vtools button{background:var(--bg);min-height:34px;min-width:34px;padding:4px 10px;font-size:14px}
 .vtools span{font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px}
-.vhint{position:absolute;left:8px;bottom:8px;font-size:12px;color:#ddd;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px;pointer-events:none}
 .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:6px}
 [data-key].on{background-color:var(--hi)}
 .pimg{max-width:100%;height:auto;max-height:44px;display:block;border-radius:3px;background:#000}
 .lbl{font-size:11px;color:var(--mute);margin-right:6px;font-family:"Be Vietnam Pro",sans-serif;letter-spacing:0}
 .ocrline{font-size:16px;color:var(--mute)}
+.ocr-status{display:flex;flex-wrap:wrap;gap:4px 0;margin:4px 0}
+.badge.st-amber{color:var(--amber);background:var(--amberbg)}
+.patch-actions{display:grid;align-content:start;gap:6px}.bbox-vote{display:flex;flex-wrap:wrap;gap:3px;align-self:start}.bbox-vote button{font-size:12px;min-height:30px;padding:3px 7px}.bbox-vote [data-vote=pass][aria-pressed=true]{background:var(--ok);color:var(--bg)}.bbox-vote [data-vote=fail][aria-pressed=true]{background:var(--red);color:var(--bg)}
+.image-verdict{display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px}.canvas polygon.bbox-pass{stroke:#56c987}
+@media(max-width:900px){.row.ocr-record{grid-template-columns:26px minmax(0,1fr)}.ocr-record>.patch-actions{grid-column:2}}
+.record-note{display:block;width:100%;margin-top:6px;font-size:13px}
+.ocr-source{font-size:12px;color:var(--mute)}
+.ocr-source summary{cursor:pointer}
+.ocr-value{white-space:pre-wrap;overflow-wrap:anywhere}
 .warn{font-size:12px;color:var(--red)}.sm{font-size:12px;color:var(--mute)}
 /* align */
 .al{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) auto;gap:4px 16px;padding:10px 8px;border-bottom:1px solid var(--line);align-items:start}
@@ -245,7 +258,7 @@ th{font-size:12px;color:var(--mute);font-weight:600}
 .grp select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px}
 .ds button:disabled{opacity:.4;cursor:not-allowed}
 .savest{font-size:12px;color:var(--mute);margin:4px 0 0;min-height:18px}.savest.err{color:var(--red)}
-.canvas polygon.nolab{stroke:#00d0ff;stroke-dasharray:4 3}
+.canvas polygon.nolab{stroke-dasharray:4 3}
 .gmeta{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px;background:var(--soft);border-radius:10px;padding:14px 16px;margin:0 0 20px}
 .gmeta label{font-size:13px;font-weight:600;padding-top:8px}
 .gmeta input{width:120px}.gmeta textarea{width:100%;min-height:64px;resize:vertical}
@@ -292,7 +305,8 @@ th{font-size:12px;color:var(--mute);font-weight:600}
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const toks = s => (s || '').match(/\[MASK\]|MASK|[^\s\p{P}\p{S}]/gu) || [];
+const tokenPattern = /\[MASK\]|MASK|[^\s\p{P}\p{S}]/gu;
+const toks = s => (s || '').match(tokenPattern) || [];
 const vwords = s => (s || '').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w));
 const pct = x => x == null || isNaN(x) ? '–' : (x * 100).toFixed(x >= .9995 ? 0 : 2).replace('.', ',') + '%';
 const num = n => (n ?? 0).toLocaleString('vi-VN');
@@ -306,7 +320,7 @@ const fileUrl = rel => rel ? `/files/${encodeURIComponent(gid)}/${encPath(rel)}`
 const emptyG = () => ({ d1: {}, d2: {}, meta: { d1: { score: '', note: '' }, d2: { score: '', note: '' } } });
 
 const DS = {
-  d1: { name: 'Dataset 1 · OCR', kinds: { p: 'Patch OCR' } },
+  d1: { name: 'Dataset 1 · OCR', kinds: { i: 'Ảnh không đạt', b: 'BBox không đạt', q: 'Record chưa đủ điều kiện chấm', p: 'Patch OCR' } },
   d2: { name: 'Dataset 2 · Dịch nghĩa', kinds: { a: 'Gióng hàng âm', n: 'Câu song song' } },
 };
 function tabsOf(d = ds) {
@@ -350,6 +364,8 @@ const countFlags = () => ['d1', 'd2'].reduce((a, d) => a + Object.values(G[d]).r
 const rec = (c, d = ds) => (G[d][c] ||= { flags: {} });
 const flags = (c, d = ds) => G[d][c]?.flags || {};
 const nFlags = (c, d = ds) => Object.keys(flags(c, d)).length;
+const countKind = (code, kind) => Object.keys(flags(code, 'd1')).filter(k => k.startsWith(kind + ':')).length;
+const isEligible = (code, id) => G.d1[code]?.eligible?.includes(id) === true;
 
 /* ---------- so khớp ---------- */
 function words(spans) { const o = []; for (const [t, c] of spans) for (const w of vwords(t)) o.push([w, c]); return o; }
@@ -360,35 +376,62 @@ function lcs(a, b) {
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   return L;
 }
-function diff(a, b) {
-  a = toks(a); b = toks(b);
-  const L = lcs(a, b), n = a.length, m = b.length;
-  let i = 0, j = 0, A = '', B = '';
-  while (i < n && j < m) {
-    if (a[i] === b[j]) { A += esc(a[i]); B += esc(b[j]); i++; j++; }
-    else if (L[i + 1][j] >= L[i][j + 1]) A += `<span class="r">${esc(a[i++])}</span>`;
-    else B += `<span class="b">${esc(b[j++])}</span>`;
+const isMask = t => t === 'MASK' || t === '[MASK]';
+const ocrTokens = s => toks(s).filter(t => !isMask(t));
+function diff(ocr, label) {
+  const a = ocrTokens(ocr), b = ocrTokens(label), L = lcs(a, b);
+  const matchedA = new Set(), matchedB = new Set();
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { matchedA.add(i++); matchedB.add(j++); }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++;
+    else j++;
   }
-  while (i < n) A += `<span class="r">${esc(a[i++])}</span>`;
-  while (j < m) B += `<span class="b">${esc(b[j++])}</span>`;
-  return [A, B];
+  const highlight = (s, matched, cls) => {
+    let index = 0, offset = 0, html = '';
+    for (const match of s.matchAll(tokenPattern)) {
+      const [t] = match;
+      html += esc(s.slice(offset, match.index));
+      html += isMask(t) || matched.has(index++) ? esc(t) : `<span class="${cls}">${esc(t)}</span>`;
+      offset = match.index + t.length;
+    }
+    return html + esc(s.slice(offset));
+  };
+  return [highlight(ocr, matchedA, 'r'), highlight(label, matchedB, 'b')];
 }
 
 /* ---------- chuẩn bị dữ liệu nhóm ---------- */
 function prepare() {
   for (const x of D.d1) {
-    let hit = 0, all = 0;
+    let hit = 0, all = 0, compared = 0;
+    x.byBox = x.images.map(() => ({}));
+    for (const p of x.patches) {
+      const boxes = x.byBox[p.img ?? 0];
+      if (p.box != null && boxes) boxes[p.box] = p;
+    }
     x.patches.forEach((p, i) => {
-      p.i = i; p.k = p.n ?? i;
-      p.same = p.ocr == null || p.ocr === p.text;
-      if (p.ocr != null) {
-        const a = toks(p.ocr).filter(t => !t.includes('MASK')), b = toks(p.text).filter(t => !t.includes('MASK'));
-        if (b.length) { hit += a.join() === b.join() ? b.length : lcs(b, a)[0][0]; all += b.length; }
+      p.k = p.n ?? i;
+      const label = ocrTokens(p.xgt);
+      p.ocrDiff = false;
+      if (p.ocr != null && label.length) {
+        const ocr = ocrTokens(p.ocr);
+        p.ocrDiff = ocr.join('') !== label.join('');
+        hit += p.ocrDiff ? lcs(label, ocr)[0][0] : label.length;
+        all += label.length;
+        compared++;
       }
+      const im = x.images[p.img ?? 0];
+      p.detText = p.box == null ? null : im?.trans[p.box];
+      p.issues = {
+        size: p.size?.[1] > 96,
+        label: !p.text,
+        det: p.detText != null && p.detText !== p.text,
+        xlsx: p.xgt != null && p.xgt.replace(/\s+/gu, '') !== p.text,
+      };
     });
     x.acc = all ? hit / all : null;
-    x.ocrDiff = x.patches.filter(p => !p.same).length;
-    x.byBox = x.images.map((_, k) => { const m = {}; for (const p of x.patches) if ((p.img ?? 0) === k && p.box != null) m[p.box] = p; return m; });
+    x.ocrCompared = compared;
+    x.ocrDiff = x.patches.filter(p => p.ocrDiff).length;
     x.c = checks1(x); x.f = x.c.filter(c => c.k === 'fail').length;
   }
   for (const x of D.d2) {
@@ -411,24 +454,26 @@ function checks1(x) {
   const noBox = x.patches.filter(p => p.box == null);
   const boxNoPatch = [];
   x.images.forEach((im, k) => im.boxes.forEach((_, b) => { if (!x.byBox[k][b]) boxNoPatch.push(`${im.stem} box ${b}${im.trans[b] === '' ? ' (nhãn rỗng)' : ''}`); }));
-  add(nBox === nP && !noBox.length && (x.xlsxRows == null || x.xlsxRows === nP) ? 'pass' : 'fail', 'Mỗi box có đúng một patch, khớp số dòng xlsx',
+  add(nBox === nP && !noBox.length && !boxNoPatch.length && (x.xlsxRows == null || x.xlsxRows === nP) ? 'pass' : 'fail', 'Mỗi box có đúng một patch, khớp số dòng xlsx',
     `patch (rec_gt): ${nP} · box (det_gt): ${nBox} · dòng xlsx: ${x.xlsxRows ?? '–'}` +
     (boxNoPatch.length ? `<div>Box không có patch: ${esc(boxNoPatch.join(' · '))}</div>` : '') +
     (noBox.length ? `<div>Patch không ghép được với box: ${esc(noBox.map(p => p.id).join(' · '))}</div>` : ''),
     'Mỗi box trong det_gt.txt phải cắt ra đúng một ảnh patch, có đúng một dòng nhãn trong rec_gt.txt và một dòng trong file xlsx kết quả. Lệch số lượng nghĩa là box bị thiếu hoặc thừa patch, hoặc nhãn bị trượt dòng.');
   const miss = [...x.images.filter(i => !i.path).map(i => i.name), ...x.patches.filter(p => !p.file).map(p => p.id)];
   add(miss.length ? 'fail' : 'pass', 'Đủ file ảnh và file patch được nhắc tới', miss.length ? esc(miss.join(' · ')) : `${x.images.length} ảnh, ${nP} patch đều có file`, 'Đường dẫn trong det_gt.txt / rec_gt.txt phải trỏ tới file có thật trong images/ và patches/.');
-  const tall = x.patches.filter(p => p.size && p.size[1] > 96);
+  const tall = x.patches.filter(p => p.issues.size);
   add(tall.length ? 'fail' : 'pass', 'Mọi patch cao không quá 96px', tall.length ? tall.map(p => `${esc(p.id)}: ${p.size[1]}px`).join(' · ') : `cao nhất ${Math.max(0, ...x.patches.map(p => p.size ? p.size[1] : 0))}px`, 'Patch được xoay ngang và thu nhỏ sao cho chiều cao không quá 96px, đúng kích thước đầu vào của mô hình nhận dạng.');
-  const empty = x.patches.filter(p => !p.text);
-  add(empty.length ? 'fail' : 'pass', 'Không có patch nhãn rỗng', empty.length ? `${empty.length} patch: ${esc(empty.map(p => p.id).join(' · '))}` : 'mọi patch đều có nhãn', 'Patch có trong rec_gt.txt nhưng nhãn trống thì không dùng được để huấn luyện: hoặc gán nhãn, hoặc bỏ box (hoặc ghi MASK theo quy ước).');
-  const mm = x.patches.filter(p => p.box != null && x.images[p.img ?? 0].trans[p.box] != null && x.images[p.img ?? 0].trans[p.box] !== p.text);
-  add(mm.length ? 'fail' : 'pass', 'Nhãn rec_gt.txt trùng transcription trong det_gt.txt', mm.length ? mm.map(p => `<b>${esc(p.id)}</b><div>rec_gt: ${esc(p.text)}</div><div>det_gt: ${esc(x.images[p.img ?? 0].trans[p.box])}</div>`).join('') : 'trùng ở mọi patch', 'Cùng một nhãn được lưu ở det_gt.txt (trường transcription) và rec_gt.txt. Hai nơi khác nhau nghĩa là sửa một nơi mà quên nơi kia.');
+  const empty = x.patches.filter(p => p.issues.label);
+  add(empty.length ? 'fail' : 'pass', 'Không có dòng nhãn rỗng trong rec_gt.txt', empty.length ? `${empty.length} patch: ${esc(empty.map(p => p.id).join(' · '))}` : 'mọi patch đều có nhãn trong rec_gt.txt', 'Patch có trong rec_gt.txt nhưng nhãn trống thì không dùng được để huấn luyện: hoặc gán nhãn, hoặc bỏ box (hoặc ghi MASK theo quy ước).');
+  const mm = x.patches.filter(p => p.issues.det);
+  add(mm.length ? 'fail' : 'pass', 'Nhãn rec_gt.txt trùng transcription trong det_gt.txt', mm.length ? mm.map(p => `<b>${esc(p.id)}</b><div>rec_gt: ${esc(p.text)}</div><div>det_gt: ${esc(p.detText)}</div>`).join('') : 'trùng ở mọi patch', 'Cùng một nhãn được lưu ở det_gt.txt (trường transcription) và rec_gt.txt. Hai nơi khác nhau nghĩa là sửa một nơi mà quên nơi kia.');
   if (x.patches.some(p => p.xgt != null)) {
-    const xm = x.patches.filter(p => p.xgt != null && p.xgt !== p.text);
-    add(xm.length ? 'fail' : 'pass', 'rec_gt.txt trùng cột nhãn trong xlsx', xm.length ? xm.map(p => `<b>${esc(p.id)}</b><div>rec_gt: ${esc(p.text)}</div><div>xlsx: ${esc(p.xgt)}</div>`).join('') : `${nP} dòng trùng khớp`, 'Nhãn trong bảng xlsx tổng hợp phải giống hệt rec_gt.txt.');
+    const xm = x.patches.filter(p => p.issues.xlsx);
+    const withLabel = x.patches.filter(p => p.xgt != null).length;
+    add(xm.length ? 'fail' : 'pass', 'Nhãn trong Excel trùng rec_gt.txt', xm.length ? xm.map(p => `<b>${esc(p.id)}</b><div>${esc(p.labelColumn || 'Nhãn Excel')}: ${esc(p.xgt)}</div><div>rec_gt: ${esc(p.text)}</div>`).join('') : `${withLabel} dòng đồng nhất`, 'Nhãn dùng để chấm lấy từ Excel. Kiểm tra này đối chiếu nhãn đó với bản xuất rec_gt.txt.');
   }
-  if (x.hasOcr) add('info', `OCR máy đúng ${pct(x.acc)} số chữ của nhãn`, `${x.ocrDiff}/${nP} patch có OCR khác nhãn (chữ MASK không tính)${x.acc === 1 ? ' · <span class="r">cột OCR trùng hoàn toàn nhãn: có thể nhóm không nộp OCR máy riêng</span>' : ''}`, 'Không phải tiêu chí đạt hay trượt. Tỉ lệ thấp nghĩa là nhóm đã sửa tay nhiều, nên đọc kỹ các patch đó.');
+  if (x.ocrCompared) add('info', `OCR thô khớp ${pct(x.acc)} số chữ của nhãn Excel`, `${x.ocrDiff}/${x.ocrCompared} patch đã đối chiếu có OCR khác nhãn (bỏ qua MASK)`, 'Dùng hai cột trong Excel và ghép theo mã patch.');
+  else if (x.hasOcr) add('info', 'Không có patch đủ dữ liệu để đối chiếu OCR', 'Cần có OCR thô và nhãn Excel có chữ.', '');
   else add('info', 'Không tìm thấy cột OCR máy', 'không có file xlsx nào có cột Patch ID / ID và cột OCR', '');
   return o;
 }
@@ -469,8 +514,9 @@ function renderProg() {
     const b = $('#ds-' + d); b.setAttribute('aria-pressed', d === ds); b.disabled = !D || !D[d].length;
   }
   if (!D) return;
+  $('#filters [data-f="flag"]').textContent = ds === 'd1' ? 'Có cờ rà soát' : 'Có cờ';
   const fl = S.reduce((a, x) => a + nFlags(x.code), 0), nb = S.filter(x => nFlags(x.code)).length;
-  $('#progtxt').textContent = `${S.length} ${ds === 'd1' ? 'đơn vị' : 'văn bản'} · ${fl} mẫu gắn cờ ở ${nb}`;
+  $('#progtxt').textContent = `${S.length} ${ds === 'd1' ? 'đơn vị' : 'văn bản'} · ${fl} cờ ở ${nb}`;
 }
 function renderList() {
   if (!D) { $('#list').innerHTML = ''; return; }
@@ -503,9 +549,9 @@ function renderHead() {
   const x = cur, f = flags(x.code);
   const cnt = k => Object.keys(f).filter(z => z[0] === k).length;
   const figs = ds === 'd1'
-    ? [[num(x.patches.length), 'patch'], [pct(x.acc), 'OCR máy đúng'], [x.f, 'kiểm tra trượt', x.f], [nFlags(x.code), 'mẫu gắn cờ', nFlags(x.code)]]
+    ? [[num(x.patches.length), 'patch'], [pct(x.acc), 'OCR khớp nhãn'], [countKind(x.code, 'b'), 'bbox không đạt', countKind(x.code, 'b')], [countKind(x.code, 'i'), 'ảnh không đạt', countKind(x.code, 'i')], [x.patches.filter(p => isEligible(x.code, p.id)).length, 'đủ điều kiện']]
     : [[num(x.sent.length || x.align.length), 'câu'], x.rate != null ? [pct(x.rate), 'khớp âm tiết', x.rate < 1] : [pct(x.cntRate), 'câu đủ âm tiết', x.cntRate < 1], [x.f, 'kiểm tra trượt', x.f], [nFlags(x.code), 'mẫu gắn cờ', nFlags(x.code)]];
-  const badge = { ocr: cnt('p'), align: cnt('a'), nghia: cnt('n'), check: x.f };
+  const badge = { ocr: cnt('b') + cnt('q'), align: cnt('a'), nghia: cnt('n'), check: x.f };
   $('#head').innerHTML = `
   <div class="top">
     <div class="tl">${toggleBtn()}<div>
@@ -523,11 +569,9 @@ function flagBtn(key) {
 }
 function flagNote(key, cls = '') {
   const f = flags(cur.code)[key];
-  return f === undefined ? '' : `<div class="fn ${cls}"><input class="fnote" data-fnote="${esc(key)}" value="${esc(f)}" placeholder="Mô tả lỗi: sai chữ nào, nên sửa thành gì"></div>`;
+  return f === undefined ? '' : `<div class="fn ${cls}"><input class="fnote" data-fnote="${esc(key)}" value="${esc(f)}" aria-label="Ghi chú lỗi" placeholder="Mô tả lỗi hoặc nội dung cần sửa"></div>`;
 }
 const isF = key => key in flags(cur.code);
-const showBar = diffLabel => `<div class="chips" role="group" aria-label="Lọc mẫu">
-  ${[['all', 'Tất cả'], ['diff', diffLabel], ['flag', 'Đã gắn cờ']].map(([k, l]) => `<button data-show="${k}" aria-pressed="${show === k}">${l}</button>`).join('')}</div>`;
 
 const STATE = { lech: ['Có lệch', 'r'], sim: ['Tương đồng', 'b'], khop: ['Khớp hoàn toàn', 'g'] };
 const aState = a => !a ? 'lech' : (a.err || a.nh !== a.nw) ? 'lech' : a.sim ? 'sim' : 'khop';
@@ -542,51 +586,108 @@ const badge = st => `<span class="badge st-${STATE[st][1]}">${STATE[st][0]}</spa
 
 /* ---------- Dataset 1 ---------- */
 const patchesOf = (x, k) => x.patches.filter(p => (p.img ?? 0) === k);
+const imageKey = im => 'i:' + encodeURIComponent(im.path || im.name);
+const bboxKey = (im, k) => `b:${encodeURIComponent(im.path || im.name)}:${k}`;
+function bboxRef(x, key) {
+  if (!key?.startsWith('b:')) return null;
+  const i = key.lastIndexOf(':'), box = Number(key.slice(i + 1));
+  const image = x.images.findIndex(im => bboxKey(im, box) === key);
+  return x.images[image]?.boxes[box] ? { image, box } : null;
+}
+const bboxReasons = ['Khung cắt mất chữ', 'Khung lấn sang dòng hoặc cột khác', 'Khung quá rộng hoặc lệch khỏi chữ'];
+function recordNote(unit, id) {
+  if (!unit) return '';
+  if (unit.notes?.[id] != null) return unit.notes[id];
+  const oldVerdict = unit.flags?.['q:' + id] || (unit.eligible?.includes(id) ? 'Đủ điều kiện chấm' : '');
+  return [unit.flags?.['p:' + id], oldVerdict].filter(Boolean).join(' · ');
+}
+const options = (values, selected) => values.map(value => `<option${value === selected ? ' selected' : ''}>${esc(value)}</option>`).join('');
+
+function bboxButtons(k) {
+  const key = bboxKey(cur.images[img], k);
+  const failed = key in flags(cur.code);
+  return `<div class="bbox-vote" role="group" aria-label="Đánh giá bbox ${k + 1}">
+    <button data-vote="pass" data-k="${k}" aria-pressed="${!failed}">Đạt</button>
+    <button data-vote="fail" data-k="${k}" aria-pressed="${failed}">Không đạt</button>
+  </div>`;
+}
+
+function bboxEditor(k) {
+  const im = cur.images[img];
+  if (k == null) return '<span>Chọn một khung trên ảnh để đánh giá độ sát chữ.</span>';
+  const key = bboxKey(im, k), reason = flags(cur.code)[key], patch = cur.byBox[img][k];
+  return `<strong>BBox ${k + 1}${patch ? ' · ' + esc(patch.id) : ''}</strong>
+    ${bboxButtons(k)}
+    ${reason ? `<select data-bbox-review="${esc(key)}" aria-label="Độ sát của bbox ${k + 1}">
+      <option value="BBox không đạt">Lý do (tùy chọn)</option>${options(bboxReasons, reason)}
+    </select>` : ''}<button data-zoom-box="${k}">Phóng khung</button>`;
+}
+
 function vOCR(x) {
-  const im = x.images[img] || x.images[0];
+  const im = x.images[img];
   if (!im) return '<p class="empty">Đơn vị này không có ảnh.</p>';
-  const ps = patchesOf(x, img);
-  const shown = ps.filter(p => show === 'all' || (show === 'diff' ? (!p.same || (p.xgt != null && p.xgt !== p.text) || !p.text) : isF('p:' + p.id)));
+  const ps = patchesOf(x, img), f = flags(x.code);
+  const marked = im.boxes.map((_, k) => k).filter(k => bboxKey(im, k) in f);
+  const ineligible = ps.filter(p => 'q:' + p.id in f);
+  const legacy = ps.filter(p => 'p:' + p.id in f);
+  const diffRows = ps.filter(p => p.ocrDiff || !p.xgt?.trim());
+  const shown = show === 'diff' ? diffRows : show === 'quality' ? ineligible : show === 'legacy' ? legacy : show === 'bbox'
+    ? ps.filter(p => p.box != null && bboxKey(im, p.box) in f) : ps;
+  const filters = [['all', 'Tất cả', ps.length], ['diff', 'OCR khác nhãn / thiếu nhãn', diffRows.length], ['bbox', 'BBox không đạt', marked.length], ['quality', 'Chưa đủ điều kiện chấm', ineligible.length]];
+  if (legacy.length) filters.push(['legacy', 'Đã gắn cờ', legacy.length]);
   const [w, h] = im.size || [1000, 1000];
-  return `<div class="src"><b>Nhãn</b> là kết quả gán nhãn cuối cùng, lấy từ <code>${esc(x.section)}/rec_gt.txt</code>. Đây là phần cần chấm.<br>
-    ${x.hasOcr ? `<b>OCR máy</b> lấy từ cột OCR trong file xlsx của nhóm, chỉ để tham khảo. Màu đỏ/xanh do trang tự so sánh.` : 'Nhóm không có cột OCR máy.'}</div>
-  <div class="bar">${showBar('OCR khác nhãn / nhãn rỗng')}
-    <span class="legend"><span><i class="r">đỏ</i> OCR máy sai/thừa</span><span><i class="b">xanh</i> nhãn có mà OCR thiếu</span><span>Bấm khung trên ảnh để tới patch</span></span></div>
+  return `<div class="src"><b>Nhãn</b> lấy từ cột SinomChar và <b>OCR thô</b> lấy từ cột OCR trong Excel. Tên cột của bài nộp hiện trên từng dòng.</div>
+  <div class="bar"><div class="chips" role="group" aria-label="Lọc mẫu OCR">
+    ${filters.map(([key, label, count]) => `<button data-show="${key}" aria-pressed="${show === key}">${label} <span class="cnt">${num(count)}</span></button>`).join('')}
+    </div><span class="legend"><span><i class="r">Đỏ</i> chữ OCR sai hoặc thừa</span><span><i class="b">Xanh</i> chữ nhãn bị thiếu</span></span></div>
   <div class="ocr">
     <div class="stage">
-      ${x.images.length > 1 ? `<div class="imgs">${x.images.map((m, k) => {
-        const nf = patchesOf(x, k).filter(p => isF('p:' + p.id)).length;
-        return `<button data-img="${k}" aria-pressed="${k === img}">${esc(m.name)}${nf ? ' ⚑' + nf : ''}</button>`; }).join('')}</div>` : ''}
+      ${x.images.length > 1 ? `<div class="imgs">${x.images.map((image, k) => {
+        const nb = image.boxes.filter((_, i) => bboxKey(image, i) in f).length;
+        const nq = patchesOf(x, k).filter(p => 'q:' + p.id in f).length;
+        return `<button data-img="${k}" aria-pressed="${k === img}">${esc(image.name)}${imageKey(image) in f ? ' · Không đạt' : ''}${nb || nq ? ` · ${nb} bbox / ${nq} record` : ''}</button>`;
+      }).join('')}</div>` : ''}
+      <label class="image-verdict"><input type="checkbox" data-image-verdict ${imageKey(im) in f ? 'checked' : ''}> Ảnh không đạt · ${esc(im.name)}</label>
+      <div class="box-review" id="box-review">${bboxEditor(null)}</div>
+      ${show === 'bbox' && marked.length ? `<div class="imgs" aria-label="BBox đã đánh dấu">${marked.map(k => `<button data-pick-box="${k}">BBox ${k + 1}</button>`).join('')}</div>` : ''}
       <div class="viewer" id="viewer">
        <div class="canvas" id="canvas" style="width:${w}px;height:${h}px">
-        ${im.path ? `<img src="${fileUrl(im.path)}" width="${w}" height="${h}" draggable="false" alt="Ảnh ${esc(im.name)}">` : '<p class="empty" style="color:#ddd;padding:20px">Không tìm thấy file ảnh</p>'}
-        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${im.boxes.map((b, k) => { const p = x.byBox[img][k];
-          return `<polygon data-box="${k}" class="${!p ? 'nolab' : isF('p:' + p.id) ? 'fl' : ''}" points="${b.map(q => q.join(',')).join(' ')}"><title>${p ? 'Patch ' + esc(p.id) : 'Box ' + k + ' không có patch'}</title></polygon>`; }).join('')}</svg>
+        ${im.path ? `<img src="${fileUrl(im.path)}" width="${w}" height="${h}" draggable="false" alt="Ảnh ${esc(im.name)}">` : '<p class="empty">Không tìm thấy ảnh gốc</p>'}
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${im.boxes.map((b, k) => {
+          const key = bboxKey(im, k), reason = f[key];
+          const missing = !x.byBox[img][k];
+          const failed = key in f;
+          const title = `BBox ${k + 1}${failed ? ' · ' + (reason || 'Không đạt') : ' · Đạt'}${missing ? ' · Thiếu record' : ''}`;
+          return `<polygon data-box="${k}" class="${failed ? 'bbox-review' : 'bbox-pass'}${missing ? ' nolab' : ''}" points="${b.map(q => q.join(',')).join(' ')}"><title>${esc(title)}</title></polygon>`;
+        }).join('')}</svg>
         <div class="blabel" id="blabel" hidden></div>
        </div>
        <div class="vtools"><span id="zlv">100%</span><button data-z="in" aria-label="Phóng to">+</button><button data-z="out" aria-label="Thu nhỏ">−</button><button data-z="fit">Vừa khung</button></div>
-       <div class="vhint">Cuộn để phóng to · kéo để di chuyển · bấm vùng trống để bỏ chọn</div>
       </div>
     </div>
     <div class="rows">${shown.map(p => {
-      const key = 'p:' + p.id;
-      const [A, B] = p.ocr == null ? ['–', esc(p.text)] : diff(p.ocr, p.text);
-      const tr = p.box != null ? im.trans[p.box] : null;
-      return `<div class="row ${isF(key) ? 'flagged' : ''}" id="r${p.i}" data-key="${esc(key)}">
+      const key = 'p:' + p.id, reason = f['q:' + p.id], eligible = isEligible(x.code, p.id);
+      const bboxReason = p.box != null ? f[bboxKey(im, p.box)] : '';
+      const [ocrText, labelText] = p.ocrDiff ? diff(p.ocr, p.xgt) : [esc(p.ocr), esc(p.xgt)];
+      const labelColumn = esc(p.labelColumn || 'Nhãn Excel');
+      return `<div class="row ocr-record ${reason ? 'flagged' : ''}" data-key="${esc(key)}">
         <div class="k">${String(p.k).padStart(2, '0')}</div>
         <div>
-          ${p.file ? `<img class="pimg" loading="lazy" src="${fileUrl(p.file)}" alt="Patch ${esc(p.id)}">` : '<div class="warn">Không có file patch</div>'}
-          <div class="han"><span class="lbl">Nhãn</span>${B || '<span class="warn">(rỗng)</span>'}</div>
-          ${!p.same ? `<div class="han ocrline"><span class="lbl">OCR máy</span>${A}</div>` : ''}
-          ${p.xgt != null && p.xgt !== p.text ? `<div class="warn">xlsx ghi khác rec_gt: <span class="han" style="font-size:15px">${esc(p.xgt)}</span></div>` : ''}
-          ${tr != null && tr !== p.text ? `<div class="warn">det_gt ghi khác rec_gt: <span class="han" style="font-size:15px">${esc(tr)}</span></div>` : ''}
-          ${p.box == null ? '<div class="warn">Không ghép được với box nào trên ảnh</div>' : ''}
-          <div class="sm">${esc(p.id)} · ${toks(p.text).length} chữ · ${p.size ? p.size.join('×') + 'px' : ''}</div>
-          ${flagNote(key)}
+          ${p.file ? `<img class="pimg" loading="lazy" src="${fileUrl(p.file)}" alt="Patch ${esc(p.id)}">` : '<div class="warn">Thiếu ảnh patch</div>'}
+          ${bboxReason || reason || eligible || key in f ? `<div class="ocr-status">
+            ${bboxReason ? '<span class="badge st-amber">BBox không đạt</span>' : ''}
+            ${reason ? '<span class="badge st-r">Chưa đủ điều kiện chấm</span>' : ''}
+            ${eligible ? '<span class="badge st-g">Đủ điều kiện chấm</span>' : ''}
+            ${key in f ? '<span class="badge">Đã gắn cờ</span>' : ''}
+          </div>` : ''}
+          <div class="han"><span class="lbl">Nhãn · ${labelColumn}</span>${p.xgt?.trim() ? `<span class="ocr-value">${labelText}</span>` : `<span class="warn">${p.xgt == null ? 'Chưa có nhãn Excel' : 'Ô nhãn trống'}</span>`}</div>
+          <div class="han ocrline"><span class="lbl">OCR thô · ${esc(p.ocrColumn || 'OCR')}</span>${p.ocr?.trim() ? `<span class="ocr-value">${ocrText}</span>` : `<span class="sm">${p.ocr == null ? 'Chưa có OCR thô' : 'Ô OCR trống'}</span>`}</div>
+          <div class="sm">${esc(p.id)}${p.box != null ? ` · BBox ${p.box + 1}` : ' · Chưa ghép được bbox'}${p.size ? ` · ${p.size.join('×')} px` : ''}</div>
+          <input class="record-note" data-record-note="${esc(p.id)}" aria-label="Ghi chú ${esc(p.id)}" placeholder="Ghi chú" value="${esc(recordNote(G.d1[x.code], p.id))}">
         </div>
-        ${flagBtn(key)}
+        <div class="patch-actions">${p.box != null ? bboxButtons(p.box) : ''}${flagBtn(key)}</div>
       </div>`;
-    }).join('') || '<p class="empty">Không có mẫu nào trong bộ lọc này.</p>'}</div>
+    }).join('') || '<p class="empty">Không có record trong bộ lọc này.</p>'}</div>
   </div>`;
 }
 
@@ -653,8 +754,14 @@ function vCheck(x) {
 }
 
 /* ---------- tổng quan một nhóm ---------- */
-function whatOf(x, k, d) {
-  if (k[0] === 'p') return x.patches?.find(p => p.id === k.slice(2))?.text || '';
+function whatOf(x, k) {
+  if (k[0] === 'p' || k[0] === 'q') return x.patches?.find(p => p.id === k.slice(2))?.xgt || '';
+  if (k[0] === 'b') {
+    const ref = bboxRef(x, k);
+    if (!ref) return '';
+    const p = x.byBox[ref.image][ref.box];
+    return p?.xgt ? `${p.id} · ${p.xgt}` : p?.id || '';
+  }
   if (k[0] === 'a') { const a = x.A?.[k.slice(2)]; return a ? plainSp(a.han) : ''; }
   if (k[0] === 'n') return x.sent?.find(r => r[0] === k.slice(2))?.[1] || '';
   return '';
@@ -662,8 +769,13 @@ function whatOf(x, k, d) {
 function flagRows(d = ds) {
   const out = [];
   for (const x of D[d]) for (const [k, v] of Object.entries(flags(x.code, d))) {
-    const tab = { p: 'ocr', a: 'align', n: 'nghia' }[k[0]];
-    out.push({ x, k, v, what: whatOf(x, k, d) || k.slice(2), tab });
+    const tab = { i: 'ocr', b: 'ocr', q: 'ocr', p: 'ocr', a: 'align', n: 'nghia' }[k[0]];
+    const box = k[0] === 'b' ? bboxRef(x, k) : null;
+    const im = box ? x.images[box.image] : null;
+    const flaggedImage = k.startsWith('i:') ? x.images.find(image => imageKey(image) === k) : null;
+    const id = flaggedImage?.name || (im ? `${im.path || im.name} · BBox ${box.box + 1}` : k.slice(2));
+    const labelId = im ? `${im.name} · BBox ${box.box + 1}` : id;
+    out.push({ x, k, v, id, labelId, what: whatOf(x, k) || id, tab });
   }
   return out;
 }
@@ -679,20 +791,24 @@ function gmeta() {
 function vOverview() {
   if (!S.length) return `<div class="ov"><h2>${esc(gid)}</h2><p class="sub">Nhóm này không có dữ liệu ${DS[ds].name}. Chọn Dataset còn lại.</p></div>`;
   const fl = flagRows();
-  const head = `<div class="big">
+  const head = ds === 'd1' ? `<div class="big">
+      <div><b>${fl.filter(f => f.k.startsWith('b:')).length}</b><span>bbox không đạt</span></div>
+      <div><b>${fl.filter(f => f.k.startsWith('i:')).length}</b><span>ảnh không đạt</span></div>
+      <div><b>${fl.filter(f => f.k.startsWith('q:')).length}</b><span>record chưa đủ điều kiện chấm</span></div>
+      <div><b>${S.reduce((n, x) => n + x.patches.filter(p => isEligible(x.code, p.id)).length, 0)}</b><span>record đủ điều kiện chấm</span></div>` : `<div class="big">
       <div class="${fl.length ? 'bad' : ''}"><b>${fl.length}</b><span>mẫu gắn cờ sai</span></div>
-      <div><b>${S.filter(x => nFlags(x.code)).length}/${S.length}</b><span>${ds === 'd1' ? 'đơn vị' : 'văn bản'} có mẫu gắn cờ</span></div>
+      <div><b>${S.filter(x => nFlags(x.code)).length}/${S.length}</b><span>văn bản có mẫu gắn cờ</span></div>
       <div><b>${S.filter(x => x.f).length}</b><span>trượt kiểm tra tự động</span></div>`;
-  const list = `<h3>Mẫu đã gắn cờ</h3>${fl.length ? `<ul class="fl-list">${fl.map(f => `<li data-go="${esc(f.x.code)}|${f.tab}|${esc(f.k)}">
-      <b>${esc(f.x.code)}</b><span class="sm">${esc(DS[ds].kinds[f.k[0]])}</span>
-      <span class="what">${esc(f.what)}</span>${f.v ? `<span class="why">${esc(f.v)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Chưa gắn cờ mẫu nào. Mở một mục, bấm “Gắn cờ” ở mẫu sai và ghi lỗi.</p>'}`;
+  const list = `<h3>${ds === 'd1' ? 'Kết quả rà soát' : 'Mẫu đã gắn cờ'}</h3>${fl.length ? `<ul class="fl-list">${fl.map(f => `<li data-go="${esc(f.x.code)}|${f.tab}|${esc(f.k)}">
+      <b>${esc(f.x.code)}</b><span class="sm">${esc(DS[ds].kinds[f.k[0]])}${ds === 'd1' ? `<br>${esc(f.labelId)}` : ''}</span>
+      <span class="what">${esc(f.what)}</span>${f.v ? `<span class="why">${esc(f.v)}</span>` : ''}</li>`).join('')}</ul>` : `<p class="empty">${ds === 'd1' ? 'Chưa có bbox hoặc record nào được gắn cờ.' : 'Chưa gắn cờ mẫu nào. Mở một mục, bấm “Gắn cờ” ở mẫu sai và ghi lỗi.'}</p>`}`;
   const st = D.stats[ds];
   if (ds === 'd1') {
     const sorted = [...S].sort((a, b) => (a.acc ?? 1) - (b.acc ?? 1));
     return `<div class="ov"><div class="code">${esc(gid)}</div><h2>Dataset 1 · OCR: ${num(st.patches)} patch từ ${num(st.images)} ảnh</h2>
-      <p class="sub">OCR máy đúng ${pct(st.ocrCharAcc)} số chữ của nhãn, ${pct(st.ocrExact)} patch khớp hoàn toàn. Phím ↑ ↓ chuyển mục, J K chuyển dòng, F gắn cờ.</p>
+      <p class="sub">OCR thô khớp ${pct(st.ocrCharAcc)} số chữ của nhãn Excel, ${pct(st.ocrExact)} patch khớp hoàn toàn (${num(st.compared)}/${num(st.patches)} patch được đối chiếu).</p>
       ${gmeta()}${head}</div>${list}
-      <h3>OCR máy đúng bao nhiêu phần nhãn, thấp nhất ở trên</h3>
+      <h3>OCR thô khớp nhãn Excel theo đơn vị</h3>
       ${sorted.map(x => `<div class="mr" data-c="${esc(x.code)}"><span>${esc(x.code)}</span>
         <span class="tr"><i style="width:${((x.acc ?? 0) * 100).toFixed(2)}%"></i></span>
         <span>${pct(x.acc)}</span><span class="e">${x.f ? x.f + ' KT trượt' : ''}${nFlags(x.code) ? ' ⚑' + nFlags(x.code) : ''}</span></div>`).join('')}</div>`;
@@ -735,22 +851,22 @@ function dot(v, dom, lo, sub) {
 function vCompare() {
   if (!SUMMARY) { loadSummary(); return '<p class="empty">Đang tính số liệu các nhóm. Lần đầu mỗi nhóm mất vài giây.</p>'; }
   const R = SUMMARY.map(g => ({ g, a: g.stats?.d1 || {}, b: g.stats?.d2 || {}, n: groupName(g.id) }));
-  const ocrOf = r => r.a.ocrExact === 1 ? null : r.a.ocrCharAcc;
+  const ocrOf = r => r.a.ocrCharAcc;
   const D1 = domainOf(R.map(ocrOf)), D2 = domainOf(R.map(r => r.b.syllRate)), D3 = domainOf(R.map(r => r.b.countRate));
   return `<div class="cmpw">
   <h2>So sánh ${R.length} nhóm</h2>
-  <p class="lede">Mỗi chấm là một nhóm, đặt trên cùng một thang cho từng chỉ số. Ở hai chỉ số Dataset 2, vạch mảnh là ngưỡng 98% và chấm đỏ là nhóm nằm dưới ngưỡng. OCR khớp nhãn thấp không phải lỗi của nhóm: nó cho biết nhóm đã sửa tay nhiều so với OCR máy. Bấm vào một nhóm để mở bài của nhóm đó.</p>
+  <p class="lede">Mỗi chấm là một nhóm, đặt trên cùng một thang cho từng chỉ số. Ở hai chỉ số Dataset 2, vạch mảnh là ngưỡng 98% và chấm đỏ là nhóm nằm dưới ngưỡng. Bấm vào một nhóm để mở bài của nhóm đó.</p>
   <div class="cg head">
     <div><button id="refreshCmp">Làm mới</button></div>
-    <div><h3>OCR khớp nhãn</h3><p>Dataset 1, tỉ lệ chữ trùng nhau</p>${axis(D1)}</div>
+    <div><h3>OCR thô khớp nhãn Excel</h3><p>Dataset 1, tỉ lệ chữ trùng nhau</p>${axis(D1)}</div>
     <div><h3>Khớp âm tiết</h3><p>Dataset 2, Hán Nôm với Phiên âm (statistic.json)</p>${axis(D2)}</div>
     <div><h3>Câu đủ âm tiết</h3><p>Dataset 2, số chữ Hán bằng số âm tiết</p>${axis(D3)}</div>
     <div class="sc"><h3>Điểm</h3><p>D1 / D2</p></div>
   </div>
   ${R.map(r => {
     const { a, b, g, n } = r, warn = [];
-    if (a.ocrExact === 1) warn.push('Cột OCR trùng hoàn toàn với nhãn, nên không đo được độ chính xác OCR.');
-    if (a.emptyLabels) warn.push(`${num(a.emptyLabels)} patch có nhãn rỗng.`);
+    if (a.missingLabels) warn.push(`${num(a.missingLabels)} patch thiếu nhãn Excel.`);
+    if (a.emptyLabels) warn.push(`${num(a.emptyLabels)} patch có ô nhãn Excel trống.`);
     if (b.docs && !b.withStat) warn.push('Không nộp statistic.json của công cụ gióng hàng.');
     if (b.emptyCells) warn.push(`${num(b.emptyCells)} câu thiếu Hán, phiên âm hoặc dịch nghĩa.`);
     return `<div class="cg row" data-grp="${esc(g.id)}" tabindex="0" title="Mở ${esc(g.id)}">
@@ -763,7 +879,7 @@ function vCompare() {
       <div class="sc"><b>${esc(g.score?.d1 || '–')}</b><span>/</span><b>${esc(g.score?.d2 || '–')}</b>${g.reviewed ? `<span class="sz">${num(g.flags)} mẫu gắn cờ</span>` : '<span class="sz">chưa chấm</span>'}</div>
     </div>`; }).join('')}
   <div class="defs">
-   <p><b>OCR khớp nhãn</b>: số chữ chung giữa OCR máy và nhãn (dãy con chung dài nhất) chia cho số chữ của nhãn. Chữ MASK không tính, patch toàn MASK bị bỏ qua. Dòng phụ là tỉ lệ patch có OCR giống hệt nhãn.</p>
+   <p><b>OCR thô khớp nhãn Excel</b> lấy số chữ chung giữa cột OCR và cột nhãn (dãy con chung dài nhất) chia cho số chữ của nhãn. Phép tính bỏ qua MASK và chỉ dùng patch có hai cột để đối chiếu.</p>
    <p><b>Khớp âm tiết</b>: tổng match_count chia tổng alignment_positions trong statistic.json, gồm khớp trực tiếp và khớp nhờ chữ tương đồng. Chỉ có khi nhóm nộp file này.</p>
    <p><b>Câu đủ âm tiết</b>: tỉ lệ câu có số chữ Hán bằng số âm tiết phiên âm. Tính được cho mọi nhóm, nhưng không xét âm có đúng chữ hay không.</p>
    <p>Các nhóm dùng đơn vị dòng khác nhau, nên đọc số liệu cùng với mẫu.</p></div>
@@ -804,7 +920,10 @@ function render(keepScroll) {
   $('#view').scrollTop = keepScroll ? y : 0;
   const rows = document.querySelector('#view .rows'); if (rows) rows.scrollTop = keepScroll ? ry : 0;
   vInit();
-  if (sel) mark(sel, true);
+  if (sel && cur) {
+    const visible = sel.startsWith('b:') ? bboxRef(cur, sel)?.image === img : reviewRow(sel);
+    mark(visible ? sel : null, true);
+  }
 }
 function setDs(d) {
   if (!D || !D[d].length) return;
@@ -815,23 +934,42 @@ function open(code, t, key) {
   cur = S.find(x => x.code === code) || null;
   img = 0; sel = null;
   if (t) tab = t; if (!tabsOf().some(([k]) => k === tab)) tab = tabsOf()[0][0];
-  if (cur && key && key[0] === 'p') { const p = cur.patches.find(p => p.id === key.slice(2)); if (p) img = p.img ?? 0; }
+  if (cur && key) {
+    show = 'all';
+    if (key.startsWith('i:')) img = Math.max(0, cur.images.findIndex(im => imageKey(im) === key));
+    if (key.startsWith('q:')) key = 'p:' + key.slice(2);
+    if (key.startsWith('p:')) {
+      const p = cur.patches.find(p => p.id === key.slice(2)); if (p) img = p.img ?? 0;
+    } else if (key.startsWith('b:')) img = bboxRef(cur, key)?.image ?? 0;
+  }
   $('#side').classList.remove('open');
   hash(); render();
   document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' });
-  if (key) { const n = document.querySelector(`[data-key="${CSS.escape(key)}"]`); if (n) { mark(key); n.scrollIntoView({ block: 'center' }); } }
+  if (cur && key) {
+    if (key.startsWith('b:')) { const ref = bboxRef(cur, key); if (ref) pickBox(ref.box); }
+    else { const row = reviewRow(key); if (row) { mark(key); row.scrollIntoView({ block: 'center' }); } }
+  }
 }
+const reviewRow = key => document.querySelector(`#view [data-key="${CSS.escape(key)}"]`);
 function mark(key, quiet) {
   sel = key;
-  document.querySelectorAll('[data-key]').forEach(n => n.classList.toggle('on', n.dataset.key === key));
+  const box = ds === 'd1' && cur ? bboxRef(cur, key) : null;
+  const linked = box ? cur.byBox[box.image][box.box] : null;
+  const rowKey = linked ? 'p:' + linked.id : key;
+  document.querySelectorAll('[data-key]').forEach(n => n.classList.toggle('on', n.dataset.key === rowKey));
   const svg = document.querySelector('#canvas svg');
   if (!svg || !cur) return;
-  const p = key && key.startsWith('p:') ? cur.patches.find(q => q.id === key.slice(2)) : null;
-  const k = p && (p.img ?? 0) === img && p.box != null ? p.box : -1;
+  const p = rowKey?.startsWith('p:') ? cur.patches.find(q => q.id === rowKey.slice(2)) : null;
+  const k = box?.image === img ? box.box : p && (p.img ?? 0) === img ? p.box : null;
   svg.querySelectorAll('polygon').forEach(q => q.classList.toggle('on', +q.dataset.box === k));
-  svg.classList.toggle('solo', k >= 0);
-  boxLabel(k >= 0 ? k : null);
-  if (k >= 0 && !quiet) vReveal(cur.images[img].boxes[k]);
+  boxLabel(k);
+  $('#box-review').innerHTML = bboxEditor(k);
+  if (k != null && !quiet) vReveal(cur.images[img].boxes[k]);
+}
+function pickBox(k) {
+  mark(bboxKey(cur.images[img], k));
+  const p = cur.byBox[img][k];
+  if (p) reviewRow('p:' + p.id)?.scrollIntoView({ block: 'center' });
 }
 
 /* ---------- trình xem ảnh ---------- */
@@ -865,7 +1003,7 @@ function vZoom(f, cx, cy) {
   vz.tx = cx - (cx - vz.tx) * k; vz.ty = cy - (cy - vz.ty) * k; vz.s = s; vApply();
 }
 function vReveal(pts) {
-  const v = $('#viewer'); if (!v || !pts) return;
+  const v = $('#viewer'); if (!v || !pts?.length) return;
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const x0 = Math.min(...xs) * vz.s + vz.tx, x1 = Math.max(...xs) * vz.s + vz.tx, y0 = Math.min(...ys) * vz.s + vz.ty, y1 = Math.max(...ys) * vz.s + vz.ty;
   const W = v.clientWidth, H = v.clientHeight, m = 40;
@@ -874,14 +1012,23 @@ function vReveal(pts) {
   vz.ty += y1 - y0 > H - 2 * m ? m - y0 : H / 2 - (y0 + y1) / 2;
   vApply();
 }
+function zoomBox(k) {
+  const pts = cur.images[img].boxes[k], v = $('#viewer');
+  if (!pts?.length || !v || !vz) return;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const s = Math.min(v.clientWidth * .8 / Math.max(1, x1 - x0), v.clientHeight * .8 / Math.max(1, y1 - y0), vz.fit * 14);
+  Object.assign(vz, { s, tx: (v.clientWidth - (x0 + x1) * s) / 2, ty: (v.clientHeight - (y0 + y1) * s) / 2 });
+  vApply();
+}
 function boxLabel(k) {
   const L = $('#blabel'); if (!L) return;
   if (k == null) { L.hidden = true; return; }
   const im = cur.images[img], p = cur.byBox[img][k], pts = im.boxes[k];
-  if (!p || !pts) { L.hidden = true; return; }
+  if (!p?.xgt || !pts?.length) { L.hidden = true; return; }
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), bw = x1 - x0, bh = y1 - y0;
-  const [W, H] = im.size || [0, 0], ch = toks(p.text), n = Math.max(1, ch.length), vert = bh >= bw;
+  const [W, H] = im.size || [0, 0], ch = toks(p.xgt), n = Math.max(1, ch.length), vert = bh >= bw;
   let st;
   if (vert) {
     const fs = Math.max(8, Math.min(bw * .95, bh / n * .95)), lw = fs * 1.3, gap = Math.max(3, bw * .2);
@@ -917,9 +1064,12 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', () => { vDrag = null; $('#viewer')?.classList.remove('drag'); });
 function toggleFlag(k) {
   const f = rec(cur.code).flags;
-  if (k in f) delete f[k]; else f[k] = '';
+  const patch = ds === 'd1' && k.startsWith('p:');
+  const note = patch ? recordNote(rec(cur.code), k.slice(2)) : '';
+  if (patch && note) (rec(cur.code).notes ||= {})[k.slice(2)] = note;
+  if (k in f) delete f[k]; else f[k] = note;
   save(); sel = k; render(true);
-  if (k in f) document.querySelector(`[data-fnote="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+  if (k in f) document.querySelector(patch ? `[data-record-note="${CSS.escape(k.slice(2))}"]` : `[data-fnote="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
 }
 
 /* ---------- sự kiện ---------- */
@@ -939,8 +1089,20 @@ document.addEventListener('click', e => {
   if (d.go) { const [c, tb, k] = d.go.split('|'); return open(c, tb, k); }
   if (d.c !== undefined) return open(d.c);
   if (d.t) { tab = d.t; show = 'all'; hash(); return render(); }
-  if (d.img !== undefined) { img = +d.img; return render(); }
-  if (d.show) { show = d.show; return render(); }
+  if (d.img !== undefined) { img = +d.img; sel = null; return render(); }
+  if (d.show) { show = d.show; sel = null; return render(); }
+  if (d.vote) {
+    const k = Number(d.k), key = bboxKey(cur.images[img], k), unit = rec(cur.code);
+    const failed = key in unit.flags;
+    if (d.vote === 'pass' && !failed) return;
+    if (failed) delete unit.flags[key];
+    else unit.flags[key] = 'BBox không đạt';
+    sel = key;
+    persist(); render(true);
+    return;
+  }
+  if (d.pickBox !== undefined || d.box !== undefined) return pickBox(Number(d.pickBox ?? d.box));
+  if (d.zoomBox !== undefined) return zoomBox(+d.zoomBox);
   if (d.act === 'menu') return toggleSide();
   if (d.flag) return toggleFlag(d.flag);
   if (d.f) {
@@ -948,11 +1110,7 @@ document.addEventListener('click', e => {
     document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', b === t));
     return renderList();
   }
-  if (t.tagName === 'polygon') {
-    const p = cur.byBox[img][+d.box]; if (!p) return;
-    mark('p:' + p.id); document.getElementById('r' + p.i)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
-  }
-  if (d.key && !e.target.closest('input')) mark(d.key);
+  if (d.key && !e.target.closest('input,select,summary')) mark(d.key);
 });
 $('#home').onclick = () => { if (!D) return; page = 'group'; cur = null; $('#side').classList.remove('open'); hash(); render(); };
 $('#cmpBtn').onclick = () => { page = 'compare'; SUMMARY = null; $('#side').classList.remove('open'); hash(); render(); };
@@ -963,9 +1121,33 @@ document.addEventListener('input', e => {
   if (!G) return;
   if (t.id === 'gscore') { G.meta[ds].score = t.value; persist(); }
   if (t.id === 'gnote') { G.meta[ds].note = t.value; persist(); }
+  if (t.dataset.recordNote && cur && ds === 'd1') {
+    const id = t.dataset.recordNote, unit = rec(cur.code);
+    (unit.notes ||= {})[id] = t.value;
+    if ('p:' + id in unit.flags) unit.flags['p:' + id] = t.value;
+    persist();
+  }
   if (t.dataset.fnote && cur) { rec(cur.code).flags[t.dataset.fnote] = t.value; persist(); }
 });
-document.addEventListener('change', e => { if (e.target.dataset.fnote) renderList(); });
+document.addEventListener('change', e => {
+  const { dataset, value } = e.target;
+  if (dataset.fnote) return renderList();
+  if (!cur || ds !== 'd1') return;
+  if (dataset.imageVerdict !== undefined) {
+    const key = imageKey(cur.images[img]), f = rec(cur.code).flags;
+    if (e.target.checked) f[key] = 'Ảnh không đạt'; else delete f[key];
+    persist(); render(true);
+    return;
+  }
+  if (dataset.bboxReview) {
+    const key = dataset.bboxReview, f = rec(cur.code).flags;
+    f[key] = value;
+    sel = key;
+    persist(); render(true);
+    $('#box-review select')?.focus({ preventScroll: true });
+  }
+
+});
 document.addEventListener('mouseover', e => {
   document.querySelectorAll('.hv').forEach(n => n.classList.remove('hv'));
   const s = e.target.closest('.al [data-i]');
@@ -982,11 +1164,15 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowUp') { e.preventDefault(); open(S[Math.max(0, i - 1)].code); }
   else if ((e.key === 'j' || e.key === 'k') && cur) {
     const rows = [...document.querySelectorAll('#view [data-key]')];
-    let j = rows.findIndex(n => n.dataset.key === sel);
+    let j = rows.findIndex(n => n.classList.contains('on'));
     j = e.key === 'j' ? Math.min(rows.length - 1, j + 1) : Math.max(0, j - 1);
     if (rows[j]) { mark(rows[j].dataset.key); rows[j].scrollIntoView({ block: 'center' }); }
   }
-  else if ((e.key === 'f' || e.key === 'F') && cur && sel && document.querySelector(`[data-key="${CSS.escape(sel)}"]`)) { e.preventDefault(); toggleFlag(sel); }
+  else if ((e.key === 'f' || e.key === 'F') && cur && sel) {
+    const row = $('#view [data-key].on');
+    if (ds === 'd1') (row?.querySelector('[data-record-note]') || $('#box-review select'))?.focus();
+    else if (row) { e.preventDefault(); toggleFlag(sel); }
+  }
   else if (cur && /^[1-6]$/.test(e.key) && tabsOf()[+e.key - 1]) { tab = tabsOf()[+e.key - 1][0]; show = 'all'; hash(); render(); }
 });
 
@@ -1000,7 +1186,7 @@ $('#exportCsv').onclick = () => {
   if (!D) return;
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = [['nhom', 'dataset', 'don_vi', 'loai_mau', 'ma_mau', 'noi_dung_mau', 'ghi_loi']];
-  for (const d of ['d1', 'd2']) for (const f of flagRows(d)) rows.push([gid, DS[d].name, f.x.code, DS[d].kinds[f.k[0]], f.k.slice(2), f.what, f.v]);
+  for (const d of ['d1', 'd2']) for (const f of flagRows(d)) rows.push([gid, DS[d].name, f.x.code, DS[d].kinds[f.k[0]], f.id, f.what, f.v]);
   download(`cham_bai_${gid}.csv`, '﻿' + rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
 };
 $('#exportJson').onclick = () => G && download(`cham_bai_${gid}_saoluu.json`, JSON.stringify(G, null, 1), 'application/json');

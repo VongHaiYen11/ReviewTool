@@ -3,7 +3,7 @@
 
 Không giả định cấu trúc thư mục cố định. Builder tự dò:
   Dataset 1 (OCR): mọi cặp det_gt.txt + rec_gt.txt (định dạng PaddleOCR), ảnh trong images/,
-                   patch trong patches/, cột OCR máy trong các file xlsx có cột Patch ID / ID + OCR.
+                   patch trong patches/, cột OCR và SinomChar từ file xlsx theo Patch ID / ID.
   Dataset 2 (dịch): *_dich_am_parallel_color.xlsx (+ statistic.json, notes.xlsx, *_dich_nghia_parallel.tsv),
                    bảng câu Hán / Phiên âm / Dịch nghĩa (xlsx hoặc jsonl),
                    file văn bản Hán / Phiên âm / Dịch nghĩa (.txt).
@@ -229,7 +229,11 @@ def split_pid(stem):
 
 # ---------- Dataset 1 ----------
 def ocr_index(root, files):
-    """patch id -> {ocr, label, file}; đọc từ mọi xlsx có cột Patch ID/ID và cột OCR."""
+    """Ghép OCR thô và nhãn trong xlsx theo mã patch, ưu tiên cột OCR và SinomChar."""
+    priorities = {
+        "ocr": {"ocr": 2, "sinonomocr": 1, "rawocr": 1, "ocrraw": 1},
+        "label": {"sinomchar": 2, "sinonomchar": 2, "sinonombook": 1, "book": 1},
+    }
     idx = {}
     for p in files:
         if p.suffix.lower() != ".xlsx" or "color" in p.name or "notes" in p.name.lower():
@@ -237,22 +241,31 @@ def ocr_index(root, files):
         rows = safe_xlsx(p)
         if not rows:
             continue
-        head = [norm(plain(h)) for h in rows[0]]
+        headers = [plain(h).strip() for h in rows[0]]
+        head = [norm(h) for h in headers]
         idc = next((i for i, h in enumerate(head) if h in ("patchid", "id", "patch")), None)
-        ocr = next((i for i, h in enumerate(head) if "ocr" in h), None)
-        if idc is None or ocr is None:
+        if idc is None:
             continue
-        lab = next((i for i, h in enumerate(head) if i != ocr and re.search(r"sinomchar|book|label|nhan|groundtruth|gt$", h)), None)
         rel = str(p.relative_to(root))
+        local = "result_dataset" not in p.name.lower()
+        columns = {}
+        for field, levels in priorities.items():
+            matches = [(levels[h], i) for i, h in enumerate(head) if h in levels]
+            if matches:
+                level, col = max(matches, key=lambda item: item[0])
+                columns[field] = (col, (level, local))
+        if not columns:
+            continue
         for r in rows[1:]:
             r = r + [""] * (len(head) + 1)
             pid = plain(r[idc]).strip()
             if not pid:
                 continue
             pid = re.sub(r"\.(jpg|jpeg|png)$", "", pid, flags=re.I)
-            if pid in idx and idx[pid]["file"] != rel and "result_dataset" in rel.lower():
-                continue  # bản gộp không ghi đè bản theo thư mục
-            idx[pid] = {"ocr": nospace(plain(r[ocr])), "label": nospace(plain(r[lab])) if lab is not None else None, "file": rel}
+            entry = idx.setdefault(pid, {})
+            for field, (col, rank) in columns.items():
+                if field not in entry or rank >= entry[field]["rank"]:
+                    entry[field] = {"value": plain(r[col]), "column": headers[col], "file": rel, "rank": rank}
     return idx
 
 
@@ -307,11 +320,14 @@ def build_d1(root, files):
             pid = Path(name).stem
             istem, k = split_pid(pid)
             f = find_file(path, d, "patches")
-            o = oidx.get(pid, {})
+            entry = oidx.get(pid, {})
+            ocr, label = entry.get("ocr", {}), entry.get("label", {})
             patches.append({
                 "id": pid, "file": str(f.relative_to(root)) if f else None,
                 "text": nospace(text), "size": image_size(f) if f else None,
-                "ocr": o.get("ocr"), "xgt": o.get("label"), "xfile": o.get("file"),
+                "ocr": ocr.get("value"), "xgt": label.get("value"),
+                "ocrColumn": ocr.get("column"), "labelColumn": label.get("column"),
+                "xfile": ocr.get("file") or label.get("file"),
                 "img": stems.get(istem), "n": k, "box": None,
             })
 
@@ -335,7 +351,7 @@ def build_d1(root, files):
 
         # đếm dòng xlsx cho mỗi ảnh (để so với số patch)
         xrows = {}
-        for pid, o in oidx.items():
+        for pid in oidx:
             s, _ = split_pid(pid)
             if s in stems:
                 xrows[s] = xrows.get(s, 0) + 1
@@ -360,7 +376,7 @@ def build_d1(root, files):
                     ps.append(q)
                 elif p["img"] is None and len(groups) == 1:
                     ps.append(dict(p))
-            title = next((p["text"] for p in ps if p["text"] and "MASK" not in p["text"]), "")
+            title = next((p["xgt"] for p in ps if p["xgt"] and "MASK" not in p["xgt"]), "")
             units.append({
                 "code": code,
                 "section": str(d.relative_to(root)),
@@ -368,7 +384,7 @@ def build_d1(root, files):
                 "images": ims,
                 "patches": ps,
                 "xlsxRows": sum(xrows.get(im["stem"], 0) for im in ims) if oidx else None,
-                "hasOcr": bool(oidx),
+                "hasOcr": any(p["ocr"] is not None for p in ps),
             })
     return units
 
@@ -564,10 +580,18 @@ def build_d2(root, files):
 
 # ---------- số liệu tổng hợp ----------
 HAN_TOK = re.compile(r"\[MASK\]|MASK|\w")
+OCR_TOK = re.compile(r"\[MASK\]|MASK|\S")
 
 
 def han_toks(s):
     return HAN_TOK.findall(s or "")
+
+
+def ocr_toks(s):
+    return [
+        t for t in OCR_TOK.findall(s or "")
+        if t not in ("MASK", "[MASK]") and unicodedata.category(t)[0] not in ("P", "S")
+    ]
 
 
 def viet_words(s):
@@ -590,16 +614,14 @@ def lcs_len(a, b):
 
 
 def stats(d1, d2):
-    """Cùng cách tính với trang chấm: chữ [MASK]/MASK không tính vào độ chính xác OCR."""
+    """So OCR máy với nhãn trong xlsx, bỏ qua [MASK]/MASK."""
     P = [p for u in d1 for p in u["patches"]]
+    labels = [ocr_toks(p["xgt"]) for p in P]
     hit = tot = exact = cmp_n = 0
-    for p in P:
-        if p["ocr"] is None:
+    for p, lab in zip(P, labels):
+        if p["ocr"] is None or not lab:
             continue
-        lab = [t for t in han_toks(p["text"]) if "MASK" not in t]
-        if not lab:
-            continue
-        ocr = [t for t in han_toks(p["ocr"]) if "MASK" not in t]
+        ocr = ocr_toks(p["ocr"])
         cmp_n += 1
         tot += len(lab)
         if ocr == lab:
@@ -610,9 +632,10 @@ def stats(d1, d2):
     s1 = {
         "units": len(d1), "images": sum(len(u["images"]) for u in d1), "patches": len(P),
         "boxes": sum(len(im["boxes"]) for u in d1 for im in u["images"]),
-        "chars": sum(len([t for t in han_toks(p["text"]) if "MASK" not in t]) for p in P),
-        "emptyLabels": sum(1 for p in P if not p["text"]),
-        "maskOnly": sum(1 for p in P if p["text"] and not [t for t in han_toks(p["text"]) if "MASK" not in t]),
+        "chars": sum(map(len, labels)),
+        "missingLabels": sum(1 for p in P if p["xgt"] is None),
+        "emptyLabels": sum(1 for p in P if p["xgt"] is not None and not p["xgt"].strip()),
+        "maskOnly": sum(1 for p, lab in zip(P, labels) if (p["xgt"] or "").strip() and not lab),
         "compared": cmp_n, "ocrCharAcc": hit / tot if tot else None, "ocrExact": exact / cmp_n if cmp_n else None,
     }
     # Dataset 2: độ khớp âm tiết theo statistic.json (công cụ gióng hàng) + phép đếm chữ/âm tiết cho mọi nhóm
@@ -659,7 +682,7 @@ def fingerprint(group_dir):
         n += 1
         size += st.st_size
         latest = max(latest, st.st_mtime)
-    return f"{n}-{size}-{latest:.0f}"
+    return f"xlsx-annotation-v1-{n}-{size}-{latest:.0f}"
 
 
 if __name__ == "__main__":

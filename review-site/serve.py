@@ -24,7 +24,7 @@ from datetime import datetime
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
@@ -98,14 +98,42 @@ def group_json(gid):
 
 
 # ---------- báo cáo theo nhóm ----------
+def flag_sample_id(key):
+    sample = key[2:]
+    if key.startswith("i:"):
+        return unquote(sample)
+    if key.startswith("b:"):
+        image, separator, box = sample.rpartition(":")
+        if separator and box.isascii() and box.isdecimal():
+            return f"{unquote(image)} · BBox {int(box) + 1}"
+    return sample
+
+
+def bbox_counts(dataset, review):
+    total = failed = 0
+    for unit in dataset:
+        flags = review.get(unit["code"], {}).get("flags", {})
+        for image in unit["images"]:
+            name = quote(image["path"] or image["name"], safe="~()*!.'-")
+            count = len(image["boxes"])
+            total += count
+            failed += sum(f"b:{name}:{i}" in flags for i in range(count))
+    return total - failed, failed
+
+
 def write_report(gid, g):
+    data = json.loads(group_json(gid))
+    passed_boxes, failed_boxes = bbox_counts(data["d1"], g.get("d1") or {})
     out = RESULTS / gid
     out.mkdir(parents=True, exist_ok=True)
     g["savedAt"] = datetime.now().isoformat(timespec="seconds")
     (out / "cham_bai.json").write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
 
     names = {"d1": "Dataset 1 · OCR", "d2": "Dataset 2 · Dịch nghĩa"}
-    kinds = {"p": "Patch OCR", "a": "Gióng hàng âm", "n": "Câu song song"}
+    kinds = {
+        "p": "Patch OCR", "b": "BBox không đạt", "i": "Ảnh không đạt", "q": "Record chưa đủ điều kiện chấm",
+        "a": "Gióng hàng âm", "n": "Câu song song",
+    }
     rows = [["dataset", "don_vi", "loai_mau", "ma_mau", "noi_dung_mau", "ghi_loi"]]
     md = [f"# Báo cáo chấm bài: {gid}", "", f"Cập nhật: {g['savedAt'].replace('T', ' ')}", ""]
     for ds in ("d1", "d2"):
@@ -116,7 +144,13 @@ def write_report(gid, g):
         md.append(f"- Điểm: **{meta.get('score') or '–'}**")
         if meta.get("note"):
             md.append(f"- Nhận xét: {meta['note']}")
-        md.append(f"- Số mẫu gắn cờ: {len(fl)} ở {len({u for u, _, _ in fl})} đơn vị")
+        if ds == "d1":
+            md.append(f"- Ảnh không đạt: {sum(k.startswith('i:') for _, k, _ in fl)}")
+            md.append(f"- BBox đạt: {passed_boxes}")
+            md.append(f"- BBox không đạt: {failed_boxes}")
+            md.append(f"- Record chưa đủ điều kiện chấm: {sum(k.startswith('q:') for _, k, _ in fl)}")
+            md.append(f"- Record đủ điều kiện chấm: {sum(len(r.get('eligible') or []) for r in units.values())}")
+        md.append(f"- Số cờ: {len(fl)} ở {len({u for u, _, _ in fl})} đơn vị")
         md.append("")
         if fl:
             md += ["| Đơn vị | Loại | Mã mẫu | Nội dung | Ghi lỗi |", "|---|---|---|---|---|"]
@@ -124,8 +158,9 @@ def write_report(gid, g):
             for u, k, v in fl:
                 w = what.get(f"{u}|{k}", "")
                 cell = lambda s: str(s or "").replace("|", "\\|").replace("\n", " ")
-                md.append(f"| {cell(u)} | {kinds.get(k[0], k[0])} | {cell(k[2:])} | {cell(w)} | {cell(v)} |")
-                rows.append([names[ds], u, kinds.get(k[0], k[0]), k[2:], w, v])
+                sample = flag_sample_id(k)
+                md.append(f"| {cell(u)} | {kinds.get(k[0], k[0])} | {cell(sample)} | {cell(w)} | {cell(v)} |")
+                rows.append([names[ds], u, kinds.get(k[0], k[0]), sample, w, v])
             md.append("")
     (out / "bao_cao.md").write_text("\n".join(md), encoding="utf-8")
     q = lambda v: '"' + str(v or "").replace('"', '""') + '"'

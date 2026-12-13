@@ -57,16 +57,16 @@ Bên dưới là hai nút **Dataset 1** và **Dataset 2** để chuyển phần 
 
 Mỗi đơn vị chấm là một mặt bia. Nếu nhóm để nhiều ảnh chung một thư mục thì mỗi ảnh là một đơn vị.
 
-**Tab Mẫu OCR** hiển thị ảnh thác bản với mọi khung (box) trong `det_gt.txt`, bên cạnh danh sách patch (ảnh cắt từ từng box). Với mỗi patch, bạn thấy:
+**Tab Mẫu OCR** hiển thị các bbox từ `det_gt.txt` trên ảnh gốc và record tương ứng với mỗi ảnh cắt. Bấm khung hoặc record để định vị, rồi dùng **Phóng khung** để kiểm tra phần chữ và dòng bên cạnh.
 
-- ảnh patch;
-- **nhãn** lấy từ `rec_gt.txt`, là phần cần chấm;
-- **OCR máy** lấy từ file xlsx của nhóm. Chỗ khác nhau được tô đỏ (OCR sai hoặc thừa) và xanh (nhãn có mà OCR thiếu);
-- cảnh báo khi file xlsx hoặc `det_gt.txt` ghi nhãn khác `rec_gt.txt`.
+- **Ảnh không đạt.** Tick ô ngay trên ảnh gốc để đánh dấu toàn bộ ảnh đang mở. Mỗi ảnh trong đơn vị có kết quả riêng.
+- **BBox.** Chọn **Đạt** hoặc **Không đạt** bên cạnh mỗi patch, hoặc bấm trực tiếp vào khung trên ảnh để chấm. BBox mặc định là **Đạt**. Chọn **Đạt** hoặc bấm lại **Không đạt** để bỏ dấu lỗi. Bbox không đạt có thể kèm lý do.
+- **Nhãn và OCR thô.** Hai dòng dưới ảnh cắt hiển thị trực tiếp giá trị Excel. Nhãn lấy từ `SinomChar`, OCR thô lấy từ `OCR`. Chữ đỏ là phần OCR sai hoặc thừa, chữ xanh là phần OCR thiếu so với nhãn.
+- **Ghi chú.** Nhập nhận xét ngay dưới mỗi record. Trang tự lưu theo mã patch.
 
-Bấm vào một khung trên ảnh để nhảy tới patch tương ứng. Bấm vào một patch để tô sáng khung của nó, kèm nhãn vẽ ngay cạnh khung. Cuộn chuột để phóng to, kéo để di chuyển ảnh. Khung nét đứt là box không có patch.
+**Tổng quan nhóm** và **Xuất CSV** liệt kê các ảnh, bbox và record đã gắn cờ. Các kết luận được lưu tự động theo nhóm.
 
-**Tab Kiểm tra tự động** chạy các phép kiểm tra tính nhất quán:
+**Tab Kiểm tra tự động** dùng `rec_gt.txt` và `det_gt.txt` để kiểm tra tính nhất quán của các file xuất:
 
 - mỗi box có đúng một patch, và số lượng khớp với file xlsx;
 - mọi file ảnh và file patch được nhắc tới đều tồn tại;
@@ -101,12 +101,12 @@ Nút **Tổng quan nhóm** mở trang tóm tắt của nhóm đang chọn, gồm
 
 Nút **So sánh nhóm** đặt mọi nhóm lên cùng một trang. Mỗi chỉ số có một thang đo chung, mỗi nhóm là một chấm trên thang. Nhìn vị trí các chấm là so được các nhóm với nhau.
 
-- **OCR khớp nhãn** (Dataset 1): OCR máy giống nhãn đến mức nào.
+- **OCR thô khớp nhãn Excel** (Dataset 1): so sánh cột OCR và cột nhãn theo mã patch.
 - **Khớp âm tiết** (Dataset 2): độ khớp âm tiết giữa Hán Nôm và Phiên âm, lấy từ `statistic.json`.
 - **Câu đủ âm tiết** (Dataset 2): tỉ lệ câu có số chữ Hán bằng số âm tiết.
 - Điểm bạn đã cho từng Dataset và số mẫu đã gắn cờ.
 
-Dưới tên mỗi nhóm có các dòng cảnh báo ngắn khi có vấn đề, ví dụ cột OCR trùng hoàn toàn với nhãn, có nhãn rỗng, thiếu `statistic.json`, hoặc có câu bị trống ô. Bấm vào một nhóm để mở bài của nhóm đó.
+Dưới tên mỗi nhóm có các dòng cảnh báo ngắn khi có vấn đề, ví dụ thiếu nhãn Excel, có ô nhãn trống, thiếu `statistic.json`, hoặc có câu bị trống ô. Bấm vào một nhóm để mở bài của nhóm đó.
 
 ### Phím tắt
 
@@ -114,7 +114,7 @@ Dưới tên mỗi nhóm có các dòng cảnh báo ngắn khi có vấn đề, 
 |---|---|
 | `↑` `↓` | Đơn vị trước hoặc sau trong danh sách |
 | `J` `K` | Dòng sau hoặc trước trong tab đang mở |
-| `F` | Gắn hoặc bỏ cờ cho dòng đang chọn |
+| `F` | Mở ô ghi chú ở Dataset 1 hoặc gắn/bỏ cờ ở Dataset 2 |
 | `1` đến `6` | Chuyển tab |
 | `[` | Ẩn hoặc hiện thanh bên |
 | `Esc` | Bỏ chọn, hoặc thoát khỏi ô nhập |
@@ -142,7 +142,7 @@ review-data/
 
 | Phần | File được nhận ra |
 |---|---|
-| Dataset 1 | Mỗi cặp `det_gt.txt` + `rec_gt.txt` (định dạng PaddleOCR), cùng ảnh và patch mà chúng trỏ tới. OCR máy lấy từ file xlsx bất kỳ có cột `Patch ID`/`ID` và cột `OCR`. Cột `SinomChar`/`Book` được đọc là nhãn. |
+| Dataset 1 | Mỗi cặp `det_gt.txt` + `rec_gt.txt` (định dạng PaddleOCR), cùng ảnh và patch mà chúng trỏ tới. Excel cung cấp OCR thô từ cột `OCR` và nhãn từ `SinomChar`, ghép theo `Patch ID`/`ID`. Các bảng cũ dùng `SinoNom OCR` cho OCR thô và `SinoNom Book` hoặc `Book` cho nhãn. |
 | Dataset 2, gióng hàng | `*_dich_am_parallel_color.xlsx` (hoặc `*_dich_am_parallel.tsv`), kèm `statistic.json`, `notes.xlsx` và `*_dich_nghia_parallel.tsv` trong cùng thư mục. |
 | Dataset 2, bảng câu | File xlsx có các cột Hán, Phiên âm, Dịch nghĩa. Câu được chia theo văn bản dựa vào cột `van_ban`, ID dạng `VB.<mã>.<n>.<m>`, hoặc dòng tiêu đề như `Bia_20367`. Trang cũng đọc file `.jsonl` có các trường `han`, `phien_am`, `dich_nghia`. |
 | Dataset 2, văn bản | File `.txt` mà tên file hoặc tên thư mục cho biết loại văn bản, ví dụ `Text/Han/61.txt`, `van_ban_sach/Chu_Han/<mã>.txt` hoặc `Bia_99/Han.txt`. |
@@ -204,8 +204,8 @@ Các nhóm không bao giờ dùng chung file. Chấm nhóm này không thể là
 
 | Chỉ số | Cách tính |
 |---|---|
-| **OCR khớp nhãn (theo chữ)** | Số chữ chung giữa OCR máy và nhãn, chia cho tổng số chữ của nhãn, tính trên mọi patch có OCR. "Số chữ chung" là độ dài dãy con chung dài nhất (LCS) của hai chuỗi. Chữ `MASK` không tính, patch toàn `MASK` bị bỏ qua. Tỉ lệ thấp không phải lỗi của nhóm: nó cho biết nhóm đã sửa tay nhiều so với OCR, nên cần đọc kỹ các patch đó. |
-| **Patch khớp hoàn toàn** | Tỉ lệ patch có OCR giống hệt nhãn. |
+| **OCR khớp nhãn (theo chữ)** | Số chữ chung giữa cột OCR và cột nhãn Excel, chia cho tổng số chữ của nhãn ở các patch có cả hai nguồn. "Số chữ chung" là độ dài dãy con chung dài nhất (LCS) của hai chuỗi. Phép tính bỏ qua `MASK` và các patch không có chữ trong ô nhãn. |
+| **Patch khớp hoàn toàn** | Tỉ lệ patch được đối chiếu có OCR khớp toàn bộ chữ trong nhãn Excel. |
 | **Khớp âm tiết** | Tổng `match_count` chia tổng `alignment_positions` trong các file `statistic.json` của nhóm, gồm khớp trực tiếp và khớp nhờ chữ tương đồng. Chỉ có khi nhóm nộp các file này. |
 | **Câu đủ âm tiết** | Tỉ lệ câu có số chữ Hán bằng số âm tiết Phiên âm. Dùng các dòng gióng âm nếu có, nếu không thì dùng bảng câu. Tính được cho mọi nhóm, nhưng không kiểm tra từng âm tiết có ứng đúng với chữ Hán hay không. |
 
