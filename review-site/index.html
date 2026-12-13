@@ -621,7 +621,7 @@ function bboxRef(x, key) {
   const image = x.images.findIndex(im => bboxKey(im, box) === key);
   return x.images[image]?.boxes[box] ? { image, box } : null;
 }
-const bboxReasons = ['Khung cắt mất chữ', 'Khung lấn sang dòng hoặc cột khác', 'Khung quá rộng và dư chữ'];
+const bboxReasons = ['Khung cắt mất chữ', 'Khung lấn sang dòng hoặc cột khác', 'Khung quá rộng và không sát chữ'];
 function recordNote(unit, id) {
   if (!unit) return '';
   if (unit.notes?.[id] != null) return unit.notes[id];
