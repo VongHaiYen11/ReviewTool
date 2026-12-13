@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chấm bài CV11</title>
+<meta name="claude:search" content="Công cụ chấm bài gán nhãn văn bia Hán Nôm cho nhiều nhóm. Mỗi thư mục trong review-data là một nhóm; chọn nhóm để chấm Dataset 1 (OCR) và Dataset 2 (dịch âm, dịch nghĩa), gắn cờ mẫu sai, cho điểm, so sánh số liệu các nhóm. Kết quả mỗi nhóm lưu riêng trong review-results.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121315);--side:light-dark(#f6f6f4,#18191c);--ink:light-dark(#17171a,#ececec);--mute:light-dark(#6c6c70,#9a9aa0);
+--line:light-dark(#e7e7e4,#2a2b30);--soft:light-dark(#f1f1ee,#1f2024);
+--red:light-dark(#d1121f,#ff6262);--redbg:light-dark(#fde8e8,#3a1d1f);--blue:light-dark(#1446d8,#82a6ff);--bluebg:light-dark(#e6ecff,#1c2440);
+--ok:light-dark(#0b7a43,#4fd08a);--hi:light-dark(#fff1b8,#4a4020);
+--han:"Noto Serif TC","Songti TC","PMingLiU","MingLiU-ExtB","SimSun-ExtB","Noto Serif CJK TC",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:clip}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:16px}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);height:100%}
+.app.collapsed{grid-template-columns:0 minmax(0,1fr)}
+.app.collapsed aside{visibility:hidden;overflow:hidden;border:0}
+.app.collapsed .ocr{grid-template-columns:minmax(260px,50%) minmax(0,1fr)}
+.icon{display:inline-grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:8px;color:var(--mute);flex:none}
+.icon:hover{color:var(--ink)}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.open-side{display:none;margin-left:-8px}
+.app.collapsed .open-side{display:inline-grid}
+.tl{display:flex;gap:8px;align-items:flex-start}
+#view.split{overflow:hidden;display:flex;flex-direction:column;padding-bottom:16px}
+#view.split>.src,#view.split>.bar{flex:none}
+#view.split .ocr{flex:1 1 0;min-height:0;align-items:stretch}
+#view.split .stage{position:static;display:flex;flex-direction:column;min-height:0}
+#view.split .viewer{flex:1 1 0;height:auto;min-height:0}
+#view.split .rows{overflow-y:auto;min-height:0;padding-right:4px;overscroll-behavior:contain}
+/* sidebar */
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.brand{padding:16px 14px 8px;flex:none}.side-foot{flex:none}
+.src{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.6}.src b{color:var(--ink);font-weight:600}.src code{font-size:12px}
+.brand h1{font-size:18px;line-height:1.1;margin:0;font-weight:700}
+.ds{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);padding:3px;border-radius:10px}
+.ds button{border:0;border-radius:8px;padding:7px 6px;text-align:left;line-height:1.2}
+.ds button b{display:block;font-size:14px}.ds button span{font-size:11px;color:var(--mute)}
+.ds button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.prog{height:4px;background:var(--line);border-radius:4px;margin:12px 0 2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink)}
+#progtxt{margin:0;color:var(--mute);font-size:13px}
+#q{width:100%;margin:10px 0 6px}
+.filters{display:flex;gap:4px;flex-wrap:wrap}
+.filters button{font-size:12.5px;min-height:30px;padding:3px 8px}
+.filters button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list{list-style:none;margin:0;padding:6px 8px 16px;overflow-y:auto;flex:1 1 0;min-height:0;overscroll-behavior:contain}
+#list li button{width:100%;text-align:left;border:0;border-radius:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 10px}
+#list li button[aria-current=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute);display:inline-block}
+.dot.ok{background:var(--ok);border-color:var(--ok)}.dot.fix{background:var(--red);border-color:var(--red)}
+#list b{font-weight:600;font-size:14px}
+#list small{grid-column:1/3;color:var(--mute);font-family:var(--han);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .n{font-size:12px;color:var(--mute)}#list .n .fl{color:var(--red);font-weight:600}
+.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side-foot button{font-size:13px;padding:6px 8px;white-space:nowrap}
+/* main */
+main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+header{padding:14px 24px 0;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.code{font-size:13px;color:var(--mute)}
+.ttl{font-family:var(--han);font-size:30px;line-height:1.15;margin:2px 0 0;font-weight:700}
+.figs{display:flex;gap:22px;flex-wrap:wrap}
+.figs div{display:flex;flex-direction:column}
+.figs b{font-size:22px;line-height:1.1;font-weight:600}.figs span{font-size:12px;color:var(--mute)}
+.figs .bad b{color:var(--red)}
+.grade{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 10px}
+.grade .lab{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-size:13px}
+.seg button[aria-pressed=true][data-s=""]{background:var(--soft)}
+.seg button[aria-pressed=true][data-s=ok]{background:var(--ok);color:#fff}
+.seg button[aria-pressed=true][data-s=fix]{background:var(--red);color:#fff}
+#score{width:76px}#note{flex:1;min-width:200px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px}
+nav.tabs button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:8px 14px;white-space:nowrap;color:var(--mute)}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+nav.tabs .c{font-size:11px;margin-left:5px;padding:1px 6px;border-radius:10px;background:var(--soft)}
+nav.tabs .c.e{background:var(--redbg);color:var(--red)}
+#view{flex:1 1 0;min-height:0;overflow:auto;padding:16px 24px 60px}
+.bar{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{font-size:13px;min-height:32px;padding:3px 10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap}
+.chips .cnt{font-size:11.5px;opacity:.7;margin-left:2px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;margin-right:4px}
+.badge.st-r{color:var(--red);background:var(--redbg)}.badge.st-b{color:var(--blue);background:var(--bluebg)}.badge.st-g{color:var(--ok);background:light-dark(#e3f4ea,#173226)}
+.chips button.st-r[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chips button.st-b[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips button.st-g[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.legend i{font-style:normal;padding:0 5px;border-radius:4px}
+.r{color:var(--red);background:var(--redbg);border-radius:3px}
+.b{color:var(--blue);background:var(--bluebg);border-radius:3px}
+.han{font-family:var(--han);font-size:20px;line-height:1.7;letter-spacing:.02em}
+.k{font-size:12px;color:var(--mute);padding-top:5px}
+/* flag */
+.flag{border:1px solid var(--line);min-height:34px;padding:4px 10px;color:var(--mute);font-size:13px;align-self:start;white-space:nowrap}
+.flag[aria-pressed=true]{color:#fff;background:var(--red);border-color:var(--red);font-weight:600}
+.flagged{background:linear-gradient(90deg,var(--redbg),transparent 60%);box-shadow:inset 3px 0 0 var(--red)}
+.fnote{width:100%;font-size:14px;border-color:var(--red);margin-top:6px}
+/* OCR */
+.ocr{display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);gap:24px;align-items:start}
+.stage{position:sticky;top:0}
+.imgs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.imgs button{font-size:12px;min-height:30px;padding:3px 8px}
+.imgs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.viewer{position:relative;height:max(360px,calc(100vh - 330px));overflow:hidden;background:#0c0c0e;border-radius:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewer.drag{cursor:grabbing}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+.canvas img{display:block;width:100%;height:100%;max-width:none;pointer-events:none}
+.canvas svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.canvas polygon{fill:transparent;stroke:#ffd400;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.canvas polygon:hover{fill:rgba(255,212,0,.18)}
+.canvas polygon.fl{stroke:#ff3b30;stroke-width:2.5;fill:rgba(255,59,48,.15)}
+.canvas polygon.on{fill:rgba(255,212,0,.12);stroke:#ff3b30;stroke-width:2.5}
+.canvas svg.solo polygon:not(.on){display:none}
+.blabel{position:absolute;display:flex;align-items:center;justify-content:space-around;background:rgba(255,255,255,.95);color:#111;font-family:var(--han);font-weight:500;line-height:1;border:1px solid #ff3b30;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.45);pointer-events:none}
+.blabel.v{flex-direction:column}.blabel.h{flex-direction:row-reverse}
+.blabel[hidden]{display:none}
+.vtools{position:absolute;right:8px;top:8px;display:flex;gap:4px;align-items:center}
+.vtools button{background:var(--bg);min-height:34px;min-width:34px;padding:4px 10px;font-size:14px}
+.vtools span{font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px}
+.vhint{position:absolute;left:8px;bottom:8px;font-size:12px;color:#ddd;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px;pointer-events:none}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:6px}
+[data-key].on{background-color:var(--hi)}
+.pimg{max-width:100%;height:auto;max-height:44px;display:block;border-radius:3px;background:#000}
+.lbl{font-size:11px;color:var(--mute);margin-right:6px;font-family:"Be Vietnam Pro",sans-serif;letter-spacing:0}
+.ocrline{font-size:16px;color:var(--mute)}
+.warn{font-size:12px;color:var(--red)}.sm{font-size:12px;color:var(--mute)}
+/* align */
+.al{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) auto;gap:4px 16px;padding:10px 8px;border-bottom:1px solid var(--line);align-items:start}
+.al.head,.tr3.head{font-size:12px;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:6px;position:sticky;top:-16px;background:var(--bg);z-index:1}
+.am{font-size:15px;line-height:1.9}
+[data-i].hv{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
+.al .meta,.al .fn{grid-column:2/4}
+.tr3{display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr)) auto;gap:4px 16px;padding:10px 8px;border-bottom:1px solid var(--line)}
+.tr3 .han{font-size:18px}.tr3 .fn{grid-column:2/5}
+.txt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.txt3 h3{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 8px}
+.txt3 pre{white-space:pre-wrap;margin:0;font:inherit;line-height:1.75}
+.txt3 pre.han{font-size:18px}
+/* checks */
+.checks{list-style:none;margin:0;padding:0;max-width:900px}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.checks .s{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.checks .pass .s{background:var(--ok)}.checks .fail .s{background:var(--red)}.checks .info .s{background:var(--mute)}
+.checks p{margin:0}
+.mean{grid-column:2;font-size:13px}
+.mean summary,.intro summary{cursor:pointer;color:var(--mute);width:max-content;padding:4px 0;list-style:none}
+.mean summary::before,.intro summary::before{content:'▸ ';display:inline-block;transition:transform .15s}
+.mean[open] summary::before,.intro[open] summary::before{transform:rotate(90deg)}
+.mean summary::-webkit-details-marker,.intro summary::-webkit-details-marker{display:none}
+.mean p{margin:4px 0 2px;padding:10px 12px;background:var(--soft);border-radius:8px;max-width:72ch;color:var(--ink);line-height:1.6}
+.intro{max-width:900px;background:var(--soft);border-radius:10px;padding:8px 14px;margin-bottom:8px;font-size:14px}
+.intro summary{color:var(--ink);font-weight:600}
+.intro p{margin:6px 0;max-width:80ch;line-height:1.6}.checks .d{grid-column:2;font-size:13px;color:var(--mute)}
+.checks .d div{font-family:var(--han);font-size:15px;color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+/* overview */
+.ov h2{font-size:28px;line-height:1.15;margin:0 0 4px}
+.ov h3{font-size:16px;margin:30px 0 8px}
+.ov .sub{color:var(--mute);margin:0 0 20px}
+.big{display:flex;gap:36px;flex-wrap:wrap;margin-bottom:22px}
+.big b{display:block;font-size:34px;line-height:1.05;font-weight:700}.big span{font-size:13px;color:var(--mute)}
+.big .bad b{color:var(--red)}
+.mr{display:grid;grid-template-columns:130px minmax(0,1fr) 64px 110px;gap:10px;align-items:center;padding:5px 4px;font-size:13px;cursor:pointer;border-radius:6px}
+.mr:hover{background:var(--soft)}
+.mr .tr{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.mr .tr i{display:block;height:100%;background:var(--ink)}.mr .tr i.lo{background:var(--red)}
+.mr .e{color:var(--red);text-align:right}
+.fl-list{list-style:none;margin:0;padding:0}
+.fl-list li{display:grid;grid-template-columns:110px 120px minmax(0,1fr);gap:4px 12px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px;font-size:14px}
+.fl-list li:hover{background:var(--soft)}
+.fl-list .what{font-family:var(--han);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-list .why{grid-column:3;color:var(--red);font-size:13px}
+.empty{color:var(--mute);padding:24px 0}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;transform:translateX(-102%);transition:transform .2s}
+ aside.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+ .app.collapsed{grid-template-columns:minmax(0,1fr)}.app.collapsed aside{visibility:visible}
+ header{padding:12px 16px 0}#view{padding:14px 16px 40px}
+ .ocr{grid-template-columns:minmax(0,1fr)}.stage{position:static}
+ .viewer{height:60vh}
+ .open-side{display:inline-grid}
+ #view.split{overflow:auto;display:block;padding-bottom:40px}#view.split .viewer{flex:none;height:60vh}#view.split .rows{overflow:visible}
+ .tr3,.txt3{grid-template-columns:minmax(0,1fr)}.tr3.head{display:none}.tr3 .fn{grid-column:1}
+ .al{grid-template-columns:minmax(0,1fr) auto}.al .k,.al .meta,.al .fn{grid-column:1/3}.al.head{display:none}
+ .mr{grid-template-columns:100px minmax(0,1fr) 54px}.mr .e{display:none}
+ .fl-list li{grid-template-columns:90px minmax(0,1fr)}.fl-list .what,.fl-list .why{grid-column:1/3}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+/* so sánh nhóm: một thang chung cho mỗi chỉ số */
+.cmpw{max-width:1180px}
+.cmpw h2{font-size:28px;line-height:1.15;margin:4px 0 6px;font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--mute);margin:0 0 22px;max-width:72ch}
+.cg{display:grid;grid-template-columns:minmax(170px,1.1fr) repeat(3,minmax(170px,1fr)) 96px;gap:0 28px;align-items:start}
+.cg.head{padding-bottom:6px;border-bottom:1px solid var(--ink);position:sticky;top:-16px;background:var(--bg);z-index:1;padding-top:6px}
+.cg.head h3{font-size:14px;margin:0;font-weight:600;line-height:1.3}
+.cg.head p{margin:0 0 18px;font-size:12px;color:var(--mute)}
+.ax{position:relative;height:14px;margin-right:70px}
+.ax span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cg.row{padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cg.row:hover{background:linear-gradient(90deg,var(--soft),transparent)}
+.who b{display:block;font-size:22px;line-height:1.1;font-weight:600}
+.who .ids{display:block;font-size:12px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+.who .sz,.sc .sz{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.who .wn{display:block;font-size:12.5px;color:var(--red);margin-top:4px;max-width:34ch;line-height:1.4}
+.m{display:grid;grid-template-columns:minmax(0,1fr) 56px;column-gap:14px;align-items:center;padding-top:8px}
+.m .track{position:relative;height:2px;background:light-dark(#dcdbd6,#33343a);margin:9px 0}
+.m .tick{position:absolute;top:-6px;width:1px;height:14px;background:var(--mute);opacity:.6}
+.m .track b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink)}
+.m .track b.low{background:var(--red)}
+.m .val{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}.m .val.low{color:var(--red)}
+.m .sub{grid-column:1/3;font-size:12px;color:var(--mute);margin-top:2px}
+.m.none{display:block;padding-top:12px}
+.sc{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.sc b{font-size:20px;font-weight:600}.sc>span:not(.sz){color:var(--mute)}
+.cg.head .sc{display:block}
+@media(max-width:900px){
+ .cg{grid-template-columns:minmax(0,1fr);gap:6px}
+ .cg.head{position:static}.cg.head>div:not(:first-child){display:none}
+ .cg.row .m::before{font-size:12px;color:var(--mute);grid-column:1/3}
+ .cg.row .m:nth-child(2)::before{content:'OCR khớp nhãn'}
+ .cg.row .m:nth-child(3)::before{content:'Khớp âm tiết'}
+ .cg.row .m:nth-child(4)::before{content:'Câu đủ âm tiết'}
+}
+/* nhiều nhóm */
+.grp{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.grp label{font-size:12.5px;color:var(--mute)}
+.grp select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px}
+.ds button:disabled{opacity:.4;cursor:not-allowed}
+.savest{font-size:12px;color:var(--mute);margin:4px 0 0;min-height:18px}.savest.err{color:var(--red)}
+.canvas polygon.nolab{stroke:#00d0ff;stroke-dasharray:4 3}
+.gmeta{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px;background:var(--soft);border-radius:10px;padding:14px 16px;margin:0 0 20px}
+.gmeta label{font-size:13px;font-weight:600;padding-top:8px}
+.gmeta input{width:120px}.gmeta textarea{width:100%;min-height:64px;resize:vertical}
+.gmeta .pdfs{grid-column:1/3;font-size:13px;color:var(--mute)}.gmeta .pdfs a{color:var(--ink);margin-right:12px}
+.note{font-size:12px;color:var(--mute);margin:2px 0 0}.note.w{color:var(--red)}
+.defs{max-width:900px;font-size:13px;color:var(--mute);line-height:1.6}.defs b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside id="side">
+  <div class="brand">
+    <div class="brandrow"><h1>Chấm bài CV11</h1><button class="icon" data-act="menu" title="Ẩn danh sách (phím [)" aria-label="Ẩn danh sách"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button></div>
+    <div class="grp"><label for="grp">Nhóm đang chấm</label><select id="grp"><option>Đang tải…</option></select></div>
+    <div class="ds" role="group" aria-label="Phần chấm">
+      <button id="ds-d1" data-ds="d1" aria-pressed="true"><b>Dataset 1</b><span>OCR thác bản</span></button>
+      <button id="ds-d2" data-ds="d2" aria-pressed="false"><b>Dataset 2</b><span>Dịch âm · nghĩa</span></button>
+    </div>
+    <p id="progtxt" style="margin-top:12px">Đang tải dữ liệu…</p>
+    <p id="savest" class="savest"></p>
+    <input id="q" type="search" placeholder="Tìm mã hoặc chữ Hán">
+    <div class="filters" id="filters">
+      <button data-f="all" aria-pressed="true">Tất cả</button>
+      <button data-f="err" aria-pressed="false">Trượt kiểm tra</button>
+      <button data-f="flag" aria-pressed="false">Có cờ</button>
+    </div>
+  </div>
+  <ul id="list"></ul>
+  <div class="side-foot">
+    <button id="home">Tổng quan nhóm</button>
+    <button id="cmpBtn">So sánh nhóm</button>
+    <button id="exportCsv">Xuất CSV</button>
+    <button id="exportJson">Sao lưu</button>
+    <button id="importJson" style="grid-column:1/3">Khôi phục từ tệp sao lưu</button>
+    <input id="importFile" type="file" accept=".json" hidden>
+  </div>
+</aside>
+<main>
+  <header id="head"></header>
+  <div id="view"><p class="empty">Đang tải dữ liệu…</p></div>
+</main>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const toks = s => (s || '').match(/\[MASK\]|MASK|[^\s\p{P}\p{S}]/gu) || [];
+const vwords = s => (s || '').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w));
+const pct = x => x == null || isNaN(x) ? '–' : (x * 100).toFixed(x >= .9995 ? 0 : 2).replace('.', ',') + '%';
+const num = n => (n ?? 0).toLocaleString('vi-VN');
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+
+/* ---------- trạng thái ---------- */
+let GROUPS = [], gid = null, D = null, S = [];
+let G = null;                       // kết quả chấm của nhóm đang mở
+let ds = 'd1', cur = null, tab = 'ocr', filter = 'all', img = 0, show = 'all', page = 'group', sel = null;
+const fileUrl = rel => rel ? `/files/${encodeURIComponent(gid)}/${encPath(rel)}` : '';
+const emptyG = () => ({ d1: {}, d2: {}, meta: { d1: { score: '', note: '' }, d2: { score: '', note: '' } } });
+
+const DS = {
+  d1: { name: 'Dataset 1 · OCR', kinds: { p: 'Patch OCR' } },
+  d2: { name: 'Dataset 2 · Dịch nghĩa', kinds: { a: 'Gióng hàng âm', n: 'Câu song song' } },
+};
+function tabsOf(d = ds) {
+  if (d === 'd1') return [['ocr', 'Mẫu OCR'], ['check', 'Kiểm tra tự động']];
+  const t = [];
+  if (D.d2.some(x => x.align.length)) t.push(['align', 'Gióng hàng âm']);
+  t.push(['nghia', 'Câu song song'], ['text', 'Văn bản']);
+  if (D.d2.some(x => x.notes?.rows?.length)) t.push(['notes', 'Ghi chú']);
+  t.push(['check', 'Kiểm tra tự động']);
+  return t;
+}
+
+/* ---------- lưu ---------- */
+let saveTimer = null;
+const LK = () => 'cham-' + gid;
+function persist() {
+  if (!gid) return;
+  localStorage.setItem(LK(), JSON.stringify(G));
+  clearTimeout(saveTimer);
+  $('#savest').className = 'savest'; $('#savest').textContent = 'Đang lưu…';
+  saveTimer = setTimeout(pushServer, 600);
+}
+async function pushServer() {
+  const body = { ...G, what: { d1: whatMap('d1'), d2: whatMap('d2') } };
+  try {
+    const r = await fetch('/api/review/' + encodeURIComponent(gid), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    $('#savest').className = 'savest';
+    $('#savest').textContent = `Đã lưu ${j.savedAt.slice(11, 16)} vào ${j.dir}/`;
+    const g = GROUPS.find(g => g.id === gid); if (g) { g.reviewed = true; g.flags = countFlags(); }
+    renderGroupSelect();
+  } catch (e) {
+    $('#savest').className = 'savest err';
+    $('#savest').textContent = 'Chưa lưu được lên máy chủ (đã giữ tạm trong trình duyệt). Kiểm tra serve.py còn chạy.';
+  }
+}
+const save = () => { persist(); renderList(); renderProg(); };
+const countFlags = () => ['d1', 'd2'].reduce((a, d) => a + Object.values(G[d]).reduce((b, r) => b + Object.keys(r.flags || {}).length, 0), 0);
+
+const rec = (c, d = ds) => (G[d][c] ||= { flags: {} });
+const flags = (c, d = ds) => G[d][c]?.flags || {};
+const nFlags = (c, d = ds) => Object.keys(flags(c, d)).length;
+
+/* ---------- so khớp ---------- */
+function words(spans) { const o = []; for (const [t, c] of spans) for (const w of vwords(t)) o.push([w, c]); return o; }
+function hanToks(spans) { const o = []; for (const [t, c] of spans) for (const w of toks(t)) o.push([w, c]); return o; }
+const plainSp = sp => sp.map(s => s[0]).join('');
+function lcs(a, b) {
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  return L;
+}
+function diff(a, b) {
+  a = toks(a); b = toks(b);
+  const L = lcs(a, b), n = a.length, m = b.length;
+  let i = 0, j = 0, A = '', B = '';
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { A += esc(a[i]); B += esc(b[j]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) A += `<span class="r">${esc(a[i++])}</span>`;
+    else B += `<span class="b">${esc(b[j++])}</span>`;
+  }
+  while (i < n) A += `<span class="r">${esc(a[i++])}</span>`;
+  while (j < m) B += `<span class="b">${esc(b[j++])}</span>`;
+  return [A, B];
+}
+
+/* ---------- chuẩn bị dữ liệu nhóm ---------- */
+function prepare() {
+  for (const x of D.d1) {
+    let hit = 0, all = 0;
+    x.patches.forEach((p, i) => {
+      p.i = i; p.k = p.n ?? i;
+      p.same = p.ocr == null || p.ocr === p.text;
+      if (p.ocr != null) {
+        const a = toks(p.ocr).filter(t => !t.includes('MASK')), b = toks(p.text).filter(t => !t.includes('MASK'));
+        if (b.length) { hit += a.join() === b.join() ? b.length : lcs(b, a)[0][0]; all += b.length; }
+      }
+    });
+    x.acc = all ? hit / all : null;
+    x.ocrDiff = x.patches.filter(p => !p.same).length;
+    x.byBox = x.images.map((_, k) => { const m = {}; for (const p of x.patches) if ((p.img ?? 0) === k && p.box != null) m[p.box] = p; return m; });
+    x.c = checks1(x); x.f = x.c.filter(c => c.k === 'fail').length;
+  }
+  for (const x of D.d2) {
+    x.err = x.summary.hannom_error_count ?? 0;
+    x.sim = x.summary.similarity_count ?? 0;
+    for (const a of x.align) { a.nh = hanToks(a.han).length; a.nw = words(a.am).length; }
+    if (!x.sent.length && x.nghia.length) x.sent = x.nghia.map((r, i) => [x.align[i]?.id || `#${i + 1}`, r[0], x.align[i] ? plainSp(x.align[i].am) : '', r[1]]);
+    x.A = Object.fromEntries(x.align.map(a => [a.id, a]));
+    for (const r of x.sent) { r.nh = toks(r[1]).length; r.nw = vwords(r[2]).length; }
+    const rows = x.align.length ? x.align : x.sent;
+    x.cntRate = rows.length ? rows.filter(r => r.nh === r.nw && r.nh).length / rows.length : null;
+    x.rate = x.summary.match_rate ?? null;
+    x.c = checks2(x); x.f = x.c.filter(c => c.k === 'fail').length;
+  }
+}
+
+function checks1(x) {
+  const o = [], add = (k, t, d, m) => o.push({ k, t, d, m });
+  const nBox = x.images.reduce((a, i) => a + i.boxes.length, 0), nP = x.patches.length;
+  const noBox = x.patches.filter(p => p.box == null);
+  const boxNoPatch = [];
+  x.images.forEach((im, k) => im.boxes.forEach((_, b) => { if (!x.byBox[k][b]) boxNoPatch.push(`${im.stem} box ${b}${im.trans[b] === '' ? ' (nhãn rỗng)' : ''}`); }));
+  add(nBox === nP && !noBox.length && (x.xlsxRows == null || x.xlsxRows === nP) ? 'pass' : 'fail', 'Mỗi box có đúng một patch, khớp số dòng xlsx',
+    `patch (rec_gt): ${nP} · box (det_gt): ${nBox} · dòng xlsx: ${x.xlsxRows ?? '–'}` +
+    (boxNoPatch.length ? `<div>Box không có patch: ${esc(boxNoPatch.join(' · '))}</div>` : '') +
+    (noBox.length ? `<div>Patch không ghép được với box: ${esc(noBox.map(p => p.id).join(' · '))}</div>` : ''),
+    'Mỗi box trong det_gt.txt phải cắt ra đúng một ảnh patch, có đúng một dòng nhãn trong rec_gt.txt và một dòng trong file xlsx kết quả. Lệch số lượng nghĩa là box bị thiếu hoặc thừa patch, hoặc nhãn bị trượt dòng.');
+  const miss = [...x.images.filter(i => !i.path).map(i => i.name), ...x.patches.filter(p => !p.file).map(p => p.id)];
+  add(miss.length ? 'fail' : 'pass', 'Đủ file ảnh và file patch được nhắc tới', miss.length ? esc(miss.join(' · ')) : `${x.images.length} ảnh, ${nP} patch đều có file`, 'Đường dẫn trong det_gt.txt / rec_gt.txt phải trỏ tới file có thật trong images/ và patches/.');
+  const tall = x.patches.filter(p => p.size && p.size[1] > 96);
+  add(tall.length ? 'fail' : 'pass', 'Mọi patch cao không quá 96px', tall.length ? tall.map(p => `${esc(p.id)}: ${p.size[1]}px`).join(' · ') : `cao nhất ${Math.max(0, ...x.patches.map(p => p.size ? p.size[1] : 0))}px`, 'Patch được xoay ngang và thu nhỏ sao cho chiều cao không quá 96px, đúng kích thước đầu vào của mô hình nhận dạng.');
+  const empty = x.patches.filter(p => !p.text);
+  add(empty.length ? 'fail' : 'pass', 'Không có patch nhãn rỗng', empty.length ? `${empty.length} patch: ${esc(empty.map(p => p.id).join(' · '))}` : 'mọi patch đều có nhãn', 'Patch có trong rec_gt.txt nhưng nhãn trống thì không dùng được để huấn luyện: hoặc gán nhãn, hoặc bỏ box (hoặc ghi MASK theo quy ước).');
+  const mm = x.patches.filter(p => p.box != null && x.images[p.img ?? 0].trans[p.box] != null && x.images[p.img ?? 0].trans[p.box] !== p.text);
+  add(mm.length ? 'fail' : 'pass', 'Nhãn rec_gt.txt trùng transcription trong det_gt.txt', mm.length ? mm.map(p => `<b>${esc(p.id)}</b><div>rec_gt: ${esc(p.text)}</div><div>det_gt: ${esc(x.images[p.img ?? 0].trans[p.box])}</div>`).join('') : 'trùng ở mọi patch', 'Cùng một nhãn được lưu ở det_gt.txt (trường transcription) và rec_gt.txt. Hai nơi khác nhau nghĩa là sửa một nơi mà quên nơi kia.');
+  if (x.patches.some(p => p.xgt != null)) {
+    const xm = x.patches.filter(p => p.xgt != null && p.xgt !== p.text);
+    add(xm.length ? 'fail' : 'pass', 'rec_gt.txt trùng cột nhãn trong xlsx', xm.length ? xm.map(p => `<b>${esc(p.id)}</b><div>rec_gt: ${esc(p.text)}</div><div>xlsx: ${esc(p.xgt)}</div>`).join('') : `${nP} dòng trùng khớp`, 'Nhãn trong bảng xlsx tổng hợp phải giống hệt rec_gt.txt.');
+  }
+  if (x.hasOcr) add('info', `OCR máy đúng ${pct(x.acc)} số chữ của nhãn`, `${x.ocrDiff}/${nP} patch có OCR khác nhãn (chữ MASK không tính)${x.acc === 1 ? ' · <span class="r">cột OCR trùng hoàn toàn nhãn: có thể nhóm không nộp OCR máy riêng</span>' : ''}`, 'Không phải tiêu chí đạt hay trượt. Tỉ lệ thấp nghĩa là nhóm đã sửa tay nhiều, nên đọc kỹ các patch đó.');
+  else add('info', 'Không tìm thấy cột OCR máy', 'không có file xlsx nào có cột Patch ID / ID và cột OCR', '');
+  return o;
+}
+function checks2(x) {
+  const o = [], add = (k, t, d, m) => o.push({ k, t, d, m });
+  const nA = x.align.length, nN = x.nghia.length, nS = x.sent.length;
+  const sameIds = nA && nS && x.sent.every(r => x.A[r[0]]);
+  const counts = [nA && `gióng âm: ${nA}`, nN && `gióng nghĩa (tsv): ${nN}`, nS && `bảng câu: ${nS}`].filter(Boolean).join(' · ');
+  if (nA && (nN || sameIds)) add((!nN || nN === nA) && (!sameIds || nS === nA) ? 'pass' : 'fail', 'Số câu khớp giữa các nguồn', counts, 'Mỗi câu Hán phải có đúng một dòng phiên âm và một dòng dịch nghĩa. Số câu lệch nghĩa là có câu bị thiếu, gộp hoặc tách lệch.');
+  else add('info', 'Số câu ở các nguồn', counts || 'không có câu nào', 'Các nguồn dùng đơn vị dòng khác nhau (mã câu không trùng) nên chỉ hiển thị để tham khảo.');
+  if (x.align.length && x.align.every(a => /^VB\..+\.\d+\.\d+$/.test(a.id))) {
+    const badId = x.align.filter(a => +a.id.split('.').pop() !== a.nh);
+    add(badId.length ? 'fail' : 'pass', 'Hậu tố ID bằng số chữ Hán trong câu', badId.length ? badId.map(a => `${esc(a.id)}: ${a.nh} chữ`).join(' · ') : 'đúng ở mọi câu', 'Mã câu dạng VB.<mã bia>.<số thứ tự>.<số chữ Hán>. Số cuối phải bằng số chữ Hán thực tế ([MASK] tính 1 chữ).');
+  }
+  const rows = x.align.length ? x.align.map(a => [a.id, a.nh, a.nw]) : x.sent.map(r => [r[0], r.nh, r.nw]);
+  const badSy = rows.filter(r => r[1] !== r[2]);
+  add(badSy.length ? 'fail' : 'pass', `Số chữ Hán bằng số âm tiết phiên âm (${x.align.length ? 'gióng âm' : 'bảng câu'})`, badSy.length ? `${badSy.length}/${rows.length} câu: ` + badSy.slice(0, 60).map(r => `${esc(r[0])}: ${r[1]} chữ / ${r[2]} âm`).join(' · ') + (badSy.length > 60 ? ' …' : '') : `đúng ở ${rows.length} câu`, 'Phiên âm Hán Việt đọc mỗi chữ Hán thành một âm tiết. Số âm tiết khác số chữ thì phiên âm bị thiếu hoặc thừa chữ.');
+  if (x.sent.length) {
+    const emp = x.sent.filter(r => !(r[1] && r[2] && r[3]));
+    add(emp.length ? 'fail' : 'pass', 'Không có ô trống trong bảng câu', emp.length ? emp.map(r => esc(r[0])).join(' · ') : `${x.sent.length} câu đủ Hán, phiên âm, dịch nghĩa`, 'Mỗi câu phải có đủ ba phần: chữ Hán, phiên âm, dịch nghĩa.');
+  }
+  if (x.colorFile && x.statFile) {
+    const nr = x.align.reduce((s, a) => s + hanToks(a.han).filter(t => t[1] === 'r').length, 0), nb = x.align.reduce((s, a) => s + hanToks(a.han).filter(t => t[1] === 'b').length, 0);
+    add(nr === x.err && nb === x.sim ? 'pass' : 'fail', 'File tô màu khớp statistic.json', `${nr} chữ đỏ, ${nb} chữ xanh · statistic.json: ${x.err} lệch, ${x.sim} tương đồng`, 'Đếm số chữ đỏ và xanh trong file *_color.xlsx rồi so với số lệch và số tương đồng trong statistic.json.');
+  }
+  if ('fallback_count' in x.summary) add(x.summary.fallback_count === 0 ? 'pass' : 'fail', 'fallback_count = 0', `fallback_count: ${x.summary.fallback_count}`, 'Fallback là bước gióng hàng dự phòng khi cách gióng chính thất bại.');
+  if (x.rate != null) add(x.err ? 'fail' : 'pass', `Độ khớp âm tiết ${pct(x.rate)}`, `${num(x.summary.match_count)}/${num(x.summary.alignment_positions)} vị trí · ${x.err} lệch (đỏ) · ${x.sim} khớp nhờ tương đồng (xanh)`, 'Tỉ lệ vị trí chữ Hán khớp âm tiết theo công cụ gióng hàng (statistic.json). Trượt khi còn ít nhất một chữ lệch.');
+  else add('info', 'Không có statistic.json', 'nhóm không nộp kết quả công cụ gióng hàng cho văn bản này', '');
+  return o;
+}
+
+/* ---------- sidebar ---------- */
+function renderGroupSelect() {
+  $('#grp').innerHTML = GROUPS.length ? GROUPS.map(g => `<option value="${esc(g.id)}"${g.id === gid ? ' selected' : ''}>${esc(g.id)}${g.reviewed ? ` · ⚑${g.flags ?? 0}` : ''}</option>`).join('') : '<option>Chưa có nhóm nào trong review-data/</option>';
+}
+function renderProg() {
+  for (const d of ['d1', 'd2']) {
+    const b = $('#ds-' + d); b.setAttribute('aria-pressed', d === ds); b.disabled = !D || !D[d].length;
+  }
+  if (!D) return;
+  const fl = S.reduce((a, x) => a + nFlags(x.code), 0), nb = S.filter(x => nFlags(x.code)).length;
+  $('#progtxt').textContent = `${S.length} ${ds === 'd1' ? 'đơn vị' : 'văn bản'} · ${fl} mẫu gắn cờ ở ${nb}`;
+}
+function renderList() {
+  if (!D) { $('#list').innerHTML = ''; return; }
+  const q = $('#q').value.trim().toLowerCase();
+  const items = S.filter(x => {
+    if (q && !x.code.toLowerCase().includes(q) && !x.title.includes(q)) return false;
+    if (filter === 'err') return x.f > 0;
+    if (filter === 'flag') return nFlags(x.code) > 0;
+    return true;
+  });
+  $('#list').innerHTML = items.map(x => {
+    const f = nFlags(x.code), a = x.f;
+    return `<li><button data-c="${esc(x.code)}" aria-current="${cur === x}">
+      <b>${esc(x.code)}</b>
+      <span class="n">${f ? `<span class="fl">⚑ ${f}</span>` : ''}${f && a ? ' · ' : ''}${a ? a + ' KT' : ''}</span>
+      <small>${esc(x.title)}</small></button></li>`;
+  }).join('') || '<li class="empty" style="padding:12px">Không có mục phù hợp</li>';
+}
+
+/* ---------- header ---------- */
+const mobile = () => matchMedia('(max-width:900px)').matches;
+const toggleBtn = () => `<button class="icon open-side" data-act="menu" title="Hiện danh sách (phím [)" aria-label="Hiện danh sách"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>`;
+function toggleSide() {
+  if (mobile()) $('#side').classList.toggle('open');
+  else { $('#app').classList.toggle('collapsed'); localStorage.setItem('cv11-side', $('#app').classList.contains('collapsed') ? '0' : '1'); }
+}
+if (localStorage.getItem('cv11-side') === '0') document.getElementById('app').classList.add('collapsed');
+function renderHead() {
+  if (!cur) { $('#head').innerHTML = `<div class="top" style="padding-bottom:10px;min-height:10px">${toggleBtn()}</div>`; return; }
+  const x = cur, f = flags(x.code);
+  const cnt = k => Object.keys(f).filter(z => z[0] === k).length;
+  const figs = ds === 'd1'
+    ? [[num(x.patches.length), 'patch'], [pct(x.acc), 'OCR máy đúng'], [x.f, 'kiểm tra trượt', x.f], [nFlags(x.code), 'mẫu gắn cờ', nFlags(x.code)]]
+    : [[num(x.sent.length || x.align.length), 'câu'], x.rate != null ? [pct(x.rate), 'khớp âm tiết', x.rate < 1] : [pct(x.cntRate), 'câu đủ âm tiết', x.cntRate < 1], [x.f, 'kiểm tra trượt', x.f], [nFlags(x.code), 'mẫu gắn cờ', nFlags(x.code)]];
+  const badge = { ocr: cnt('p'), align: cnt('a'), nghia: cnt('n'), check: x.f };
+  $('#head').innerHTML = `
+  <div class="top">
+    <div class="tl">${toggleBtn()}<div>
+      <div class="code">${esc(gid)} · ${DS[ds].name} · ${esc(x.code)}${ds === 'd1' ? ` · ${x.images.length} ảnh` : ''}</div>
+      <div class="ttl">${esc(x.title)}</div></div></div>
+    <div class="figs">${figs.map(([v, l, bad]) => `<div class="${bad ? 'bad' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  </div>
+  <nav class="tabs" role="tablist">${tabsOf().map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${l}${badge[k] ? `<span class="c e">${k === 'check' ? badge[k] : '⚑ ' + badge[k]}</span>` : ''}</button>`).join('')}</nav>`;
+}
+
+/* ---------- cờ ---------- */
+function flagBtn(key) {
+  const on = key in flags(cur.code);
+  return `<button class="flag" data-flag="${esc(key)}" aria-pressed="${on}" title="Gắn cờ mẫu sai (phím F khi đang chọn)">${on ? '⚑ Sai' : '⚐ Gắn cờ'}</button>`;
+}
+function flagNote(key, cls = '') {
+  const f = flags(cur.code)[key];
+  return f === undefined ? '' : `<div class="fn ${cls}"><input class="fnote" data-fnote="${esc(key)}" value="${esc(f)}" placeholder="Mô tả lỗi: sai chữ nào, nên sửa thành gì"></div>`;
+}
+const isF = key => key in flags(cur.code);
+const showBar = diffLabel => `<div class="chips" role="group" aria-label="Lọc mẫu">
+  ${[['all', 'Tất cả'], ['diff', diffLabel], ['flag', 'Đã gắn cờ']].map(([k, l]) => `<button data-show="${k}" aria-pressed="${show === k}">${l}</button>`).join('')}</div>`;
+
+const STATE = { lech: ['Có lệch', 'r'], sim: ['Tương đồng', 'b'], khop: ['Khớp hoàn toàn', 'g'] };
+const aState = a => !a ? 'lech' : (a.err || a.nh !== a.nw) ? 'lech' : a.sim ? 'sim' : 'khop';
+const sState = (x, r) => x.A[r[0]] ? aState(x.A[r[0]]) : (r.nh !== r.nw || !r.nh) ? 'lech' : 'khop';
+function d2Bar(items, stateOf, flagKey) {
+  const n = k => k === 'all' ? items.length : k === 'flag' ? items.filter(i => isF(flagKey(i))).length : items.filter(i => stateOf(i) === k).length;
+  const opts = [['all', 'Tất cả'], ['lech', 'Có lệch'], ['sim', 'Tương đồng'], ['khop', 'Khớp hoàn toàn'], ['flag', 'Đã gắn cờ']].filter(([k]) => k !== 'sim' || n('sim'));
+  return `<div class="chips" role="group" aria-label="Lọc câu">${opts.map(([k, l]) => `<button data-show="${k}" aria-pressed="${show === k}"${STATE[k] ? ` class="st-${STATE[k][1]}"` : ''}>${l} <span class="cnt">${n(k)}</span></button>`).join('')}</div>`;
+}
+const d2Pass = (st, fk) => show === 'all' || (show === 'flag' ? isF(fk) : st === show);
+const badge = st => `<span class="badge st-${STATE[st][1]}">${STATE[st][0]}</span>`;
+
+/* ---------- Dataset 1 ---------- */
+const patchesOf = (x, k) => x.patches.filter(p => (p.img ?? 0) === k);
+function vOCR(x) {
+  const im = x.images[img] || x.images[0];
+  if (!im) return '<p class="empty">Đơn vị này không có ảnh.</p>';
+  const ps = patchesOf(x, img);
+  const shown = ps.filter(p => show === 'all' || (show === 'diff' ? (!p.same || (p.xgt != null && p.xgt !== p.text) || !p.text) : isF('p:' + p.id)));
+  const [w, h] = im.size || [1000, 1000];
+  return `<div class="src"><b>Nhãn</b> là kết quả gán nhãn cuối cùng, lấy từ <code>${esc(x.section)}/rec_gt.txt</code>. Đây là phần cần chấm.<br>
+    ${x.hasOcr ? `<b>OCR máy</b> lấy từ cột OCR trong file xlsx của nhóm, chỉ để tham khảo. Màu đỏ/xanh do trang tự so sánh.` : 'Nhóm không có cột OCR máy.'}</div>
+  <div class="bar">${showBar('OCR khác nhãn / nhãn rỗng')}
+    <span class="legend"><span><i class="r">đỏ</i> OCR máy sai/thừa</span><span><i class="b">xanh</i> nhãn có mà OCR thiếu</span><span>Bấm khung trên ảnh để tới patch</span></span></div>
+  <div class="ocr">
+    <div class="stage">
+      ${x.images.length > 1 ? `<div class="imgs">${x.images.map((m, k) => {
+        const nf = patchesOf(x, k).filter(p => isF('p:' + p.id)).length;
+        return `<button data-img="${k}" aria-pressed="${k === img}">${esc(m.name)}${nf ? ' ⚑' + nf : ''}</button>`; }).join('')}</div>` : ''}
+      <div class="viewer" id="viewer">
+       <div class="canvas" id="canvas" style="width:${w}px;height:${h}px">
+        ${im.path ? `<img src="${fileUrl(im.path)}" width="${w}" height="${h}" draggable="false" alt="Ảnh ${esc(im.name)}">` : '<p class="empty" style="color:#ddd;padding:20px">Không tìm thấy file ảnh</p>'}
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${im.boxes.map((b, k) => { const p = x.byBox[img][k];
+          return `<polygon data-box="${k}" class="${!p ? 'nolab' : isF('p:' + p.id) ? 'fl' : ''}" points="${b.map(q => q.join(',')).join(' ')}"><title>${p ? 'Patch ' + esc(p.id) : 'Box ' + k + ' không có patch'}</title></polygon>`; }).join('')}</svg>
+        <div class="blabel" id="blabel" hidden></div>
+       </div>
+       <div class="vtools"><span id="zlv">100%</span><button data-z="in" aria-label="Phóng to">+</button><button data-z="out" aria-label="Thu nhỏ">−</button><button data-z="fit">Vừa khung</button></div>
+       <div class="vhint">Cuộn để phóng to · kéo để di chuyển · bấm vùng trống để bỏ chọn</div>
+      </div>
+    </div>
+    <div class="rows">${shown.map(p => {
+      const key = 'p:' + p.id;
+      const [A, B] = p.ocr == null ? ['–', esc(p.text)] : diff(p.ocr, p.text);
+      const tr = p.box != null ? im.trans[p.box] : null;
+      return `<div class="row ${isF(key) ? 'flagged' : ''}" id="r${p.i}" data-key="${esc(key)}">
+        <div class="k">${String(p.k).padStart(2, '0')}</div>
+        <div>
+          ${p.file ? `<img class="pimg" loading="lazy" src="${fileUrl(p.file)}" alt="Patch ${esc(p.id)}">` : '<div class="warn">Không có file patch</div>'}
+          <div class="han"><span class="lbl">Nhãn</span>${B || '<span class="warn">(rỗng)</span>'}</div>
+          ${!p.same ? `<div class="han ocrline"><span class="lbl">OCR máy</span>${A}</div>` : ''}
+          ${p.xgt != null && p.xgt !== p.text ? `<div class="warn">xlsx ghi khác rec_gt: <span class="han" style="font-size:15px">${esc(p.xgt)}</span></div>` : ''}
+          ${tr != null && tr !== p.text ? `<div class="warn">det_gt ghi khác rec_gt: <span class="han" style="font-size:15px">${esc(tr)}</span></div>` : ''}
+          ${p.box == null ? '<div class="warn">Không ghép được với box nào trên ảnh</div>' : ''}
+          <div class="sm">${esc(p.id)} · ${toks(p.text).length} chữ · ${p.size ? p.size.join('×') + 'px' : ''}</div>
+          ${flagNote(key)}
+        </div>
+        ${flagBtn(key)}
+      </div>`;
+    }).join('') || '<p class="empty">Không có mẫu nào trong bộ lọc này.</p>'}</div>
+  </div>`;
+}
+
+/* ---------- Dataset 2 ---------- */
+function vAlign(x) {
+  if (!x.align.length) return '<p class="empty">Văn bản này không có file gióng hàng dịch âm (*_dich_am_parallel*.xlsx/tsv). Xem tab Câu song song.</p>';
+  const rows = x.align.filter(a => d2Pass(aState(a), 'a:' + a.id));
+  const nr = x.align.reduce((s, a) => s + hanToks(a.han).filter(t => t[1] === 'r').length, 0), nb = x.align.reduce((s, a) => s + hanToks(a.han).filter(t => t[1] === 'b').length, 0);
+  return `<div class="src">${x.colorFile ? `Màu lấy nguyên từ file tô màu của nhóm: <code>${esc(x.colorFile)}</code>.<br>
+    File có <b class="r">&nbsp;${nr} chữ đỏ&nbsp;</b> và <b class="b">&nbsp;${nb} chữ xanh&nbsp;</b>.${x.statFile ? ` Trong <code>statistic.json</code>: ${x.err} lệch, ${x.sim} tương đồng. ${nr === x.err && nb === x.sim ? '<b style="color:var(--ok)">Hai nguồn khớp nhau.</b>' : '<b style="color:var(--red)">Hai nguồn không khớp.</b>'}` : ''}` : `Gióng hàng lấy từ <code>${esc(x.alignFile)}</code> (không có file tô màu).`}</div>
+  <div class="bar">${d2Bar(x.align, aState, a => 'a:' + a.id)}
+    <span class="legend"><span><i class="r">đỏ</i> lệch chưa giải quyết</span><span><i class="b">xanh</i> khớp nhờ tương đồng</span><span>Di chuột lên chữ để thấy âm tiết cùng vị trí</span></span></div>
+  <div class="al head"><div>#</div><div>Hán Nôm</div><div>Phiên âm</div><div></div></div>
+  ${rows.map(a => {
+    const key = 'a:' + a.id, H = hanToks(a.han), W = words(a.am);
+    const sp = (t, c, k) => `<span data-i="${k}"${c ? ` class="${c}"` : ''}>${esc(t)}</span>`;
+    const m = a.id.match(/(\d+)(?:\.\d+)?$/);
+    return `<div class="al ${isF(key) ? 'flagged' : ''}" data-key="${esc(key)}">
+      <div class="k">${esc(a.id.startsWith('VB.') ? a.id.split('.').slice(-2, -1)[0] : m ? m[1] : '')}</div>
+      <div class="han">${H.map(([t, c], k) => sp(t, c, k)).join('')}</div>
+      <div class="am">${W.map(([t, c], k) => sp(t, c, k)).join(' ')}</div>
+      ${flagBtn(key)}
+      <div class="meta sm">${badge(aState(a))} ${esc(a.id)} · ${a.nh} chữ / ${a.nw} âm${a.rate != null ? ' · khớp ' + pct(a.rate) : ''}${a.err ? ` · <span class="r">${a.err} lệch</span>` : ''}${a.sim ? ` · <span class="b">${a.sim} tương đồng</span>` : ''}${a.nh !== a.nw ? ' · <span class="r">số chữ ≠ số âm</span>' : ''}</div>
+      ${flagNote(key)}
+    </div>`;
+  }).join('') || '<p class="empty">Không có câu nào trong bộ lọc này.</p>'}`;
+}
+function vNghia(x) {
+  const all = x.sent;
+  if (!all.length) return '<p class="empty">Văn bản này không có bảng câu Hán / Phiên âm / Dịch nghĩa.</p>';
+  const stOf = r => sState(x, r);
+  const rows = all.filter(r => d2Pass(stOf(r), 'n:' + r[0]));
+  return `<div class="src">Nguồn: <code>${esc(x.sentFile || x.alignFile || '')}</code>. Trạng thái: lấy từ gióng hàng âm nếu có cùng mã câu, nếu không thì so số chữ Hán với số âm tiết.</div>
+  <div class="bar">${d2Bar(all, stOf, r => 'n:' + r[0])}<span>Gắn cờ câu dịch sai nghĩa, thiếu ý hoặc tách câu lệch.</span></div>
+  <div class="tr3 head"><div>#</div><div>Hán Nôm</div><div>Phiên âm</div><div>Dịch nghĩa</div><div></div></div>
+  ${rows.map(r => {
+    const key = 'n:' + r[0];
+    const short = r[0].startsWith('VB.') ? r[0].split('.').slice(-2, -1)[0] : r[0].split('#').pop();
+    return `<div class="tr3 ${isF(key) ? 'flagged' : ''}" data-key="${esc(key)}">
+      <div class="k">${esc(short)}</div>
+      <div class="han">${esc(r[1])}</div><div>${esc(r[2])}</div><div>${esc(r[3])}</div>
+      ${flagBtn(key)}
+      <div class="fn sm">${badge(stOf(r))} ${esc(r[0])} · ${r.nh} chữ / ${r.nw} âm${!(r[1] && r[2] && r[3]) ? ' · <span class="r">thiếu ô</span>' : ''}</div>
+      ${flagNote(key)}
+    </div>`;
+  }).join('') || '<p class="empty">Không có câu nào trong bộ lọc này.</p>'}`;
+}
+function vText(x) {
+  const col = (k, l, cls) => `<div><h3>${l}${x.textFiles[k] ? ` · <code>${esc(x.textFiles[k])}</code>` : ' · không có file'}</h3><pre class="${cls}">${esc(x.text[k])}</pre></div>`;
+  return `<div class="txt3">${col('Han', 'Hán Nôm', 'han')}${col('PhienAm', 'Phiên âm', '')}${col('DichNghia', 'Dịch nghĩa', '')}</div>`;
+}
+function vNotes(x) {
+  const n = x.notes;
+  if (!n.rows?.length) return '<p class="empty">Văn bản này không có ghi chú (notes.xlsx).</p>';
+  return `<div class="src"><code>${esc(n.file)}</code></div><div class="scroll"><table><thead><tr>${n.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${n.rows.map(r => `<tr>${n.head.map((_, i) => `<td>${esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function vCheck(x) {
+  const sym = { pass: '✓', fail: '!', info: 'i' };
+  return `<details class="intro"><summary>Kiểm tra tự động là gì?</summary>
+    <p>Trang tự chạy các phép kiểm tra này trên file của nhóm. Chúng chỉ xét tính nhất quán về cấu trúc và số lượng, không đánh giá nội dung nhãn đúng hay sai.</p>
+    <p><b>!</b> trượt: có chỗ không nhất quán, cần xem. <b>✓</b> đạt: cấu trúc ổn, vẫn cần đọc và gắn cờ mẫu sai. <b>i</b>: số liệu tham khảo.</p></details>
+  <ul class="checks">${x.c.map(c => `<li class="${c.k}"><span class="s">${sym[c.k]}</span><p>${esc(c.t)}</p><div class="d">${c.d}</div>${c.m ? `<details class="mean"><summary>Ý nghĩa</summary><p>${esc(c.m)}</p></details>` : ''}</li>`).join('')}</ul>`;
+}
+
+/* ---------- tổng quan một nhóm ---------- */
+function whatOf(x, k, d) {
+  if (k[0] === 'p') return x.patches?.find(p => p.id === k.slice(2))?.text || '';
+  if (k[0] === 'a') { const a = x.A?.[k.slice(2)]; return a ? plainSp(a.han) : ''; }
+  if (k[0] === 'n') return x.sent?.find(r => r[0] === k.slice(2))?.[1] || '';
+  return '';
+}
+function flagRows(d = ds) {
+  const out = [];
+  for (const x of D[d]) for (const [k, v] of Object.entries(flags(x.code, d))) {
+    const tab = { p: 'ocr', a: 'align', n: 'nghia' }[k[0]];
+    out.push({ x, k, v, what: whatOf(x, k, d) || k.slice(2), tab });
+  }
+  return out;
+}
+function whatMap(d) { const m = {}; if (D) for (const f of flagRows(d)) m[`${f.x.code}|${f.k}`] = f.what; return m; }
+function gmeta() {
+  const m = G.meta[ds];
+  return `<div class="gmeta">
+    <label for="gscore">Điểm ${ds === 'd1' ? 'Dataset 1' : 'Dataset 2'}</label><div><input id="gscore" value="${esc(m.score)}" placeholder="vd. 8.5"></div>
+    <label for="gnote">Nhận xét</label><textarea id="gnote" placeholder="Nhận xét chung về phần này của nhóm">${esc(m.note)}</textarea>
+    <div class="pdfs">Lưu tự động vào <code>review-results/${esc(gid)}/</code> (cham_bai.json, bao_cao.md, co_loi.csv).${D.pdfs.length ? ' Báo cáo của nhóm: ' + D.pdfs.map(p => `<a href="${fileUrl(p)}" target="_blank" rel="noopener">${esc(p)}</a>`).join('') : ''}</div>
+  </div>`;
+}
+function vOverview() {
+  if (!S.length) return `<div class="ov"><h2>${esc(gid)}</h2><p class="sub">Nhóm này không có dữ liệu ${DS[ds].name}. Chọn Dataset còn lại.</p></div>`;
+  const fl = flagRows();
+  const head = `<div class="big">
+      <div class="${fl.length ? 'bad' : ''}"><b>${fl.length}</b><span>mẫu gắn cờ sai</span></div>
+      <div><b>${S.filter(x => nFlags(x.code)).length}/${S.length}</b><span>${ds === 'd1' ? 'đơn vị' : 'văn bản'} có mẫu gắn cờ</span></div>
+      <div><b>${S.filter(x => x.f).length}</b><span>trượt kiểm tra tự động</span></div>`;
+  const list = `<h3>Mẫu đã gắn cờ</h3>${fl.length ? `<ul class="fl-list">${fl.map(f => `<li data-go="${esc(f.x.code)}|${f.tab}|${esc(f.k)}">
+      <b>${esc(f.x.code)}</b><span class="sm">${esc(DS[ds].kinds[f.k[0]])}</span>
+      <span class="what">${esc(f.what)}</span>${f.v ? `<span class="why">${esc(f.v)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Chưa gắn cờ mẫu nào. Mở một mục, bấm “Gắn cờ” ở mẫu sai và ghi lỗi.</p>'}`;
+  const st = D.stats[ds];
+  if (ds === 'd1') {
+    const sorted = [...S].sort((a, b) => (a.acc ?? 1) - (b.acc ?? 1));
+    return `<div class="ov"><div class="code">${esc(gid)}</div><h2>Dataset 1 · OCR: ${num(st.patches)} patch từ ${num(st.images)} ảnh</h2>
+      <p class="sub">OCR máy đúng ${pct(st.ocrCharAcc)} số chữ của nhãn, ${pct(st.ocrExact)} patch khớp hoàn toàn. Phím ↑ ↓ chuyển mục, J K chuyển dòng, F gắn cờ.</p>
+      ${gmeta()}${head}</div>${list}
+      <h3>OCR máy đúng bao nhiêu phần nhãn, thấp nhất ở trên</h3>
+      ${sorted.map(x => `<div class="mr" data-c="${esc(x.code)}"><span>${esc(x.code)}</span>
+        <span class="tr"><i style="width:${((x.acc ?? 0) * 100).toFixed(2)}%"></i></span>
+        <span>${pct(x.acc)}</span><span class="e">${x.f ? x.f + ' KT trượt' : ''}${nFlags(x.code) ? ' ⚑' + nFlags(x.code) : ''}</span></div>`).join('')}</div>`;
+  }
+  const useRate = S.some(x => x.rate != null), val = x => useRate ? x.rate : x.cntRate;
+  const sorted = [...S].sort((a, b) => (val(a) ?? 1) - (val(b) ?? 1));
+  return `<div class="ov"><div class="code">${esc(gid)}</div><h2>Dataset 2 · Dịch nghĩa: ${num(st.sentences || st.alignRows)} câu, ${useRate ? 'khớp âm tiết ' + pct(st.syllRate) : pct(st.countRate) + ' câu đủ âm tiết'}</h2>
+    <p class="sub">${S.filter(x => x.f).length} văn bản trượt kiểm tra tự động. Phím ↑ ↓ chuyển văn bản, F gắn cờ dòng đang chọn.</p>
+    ${gmeta()}${head}</div>${list}
+    <h3>${useRate ? 'Độ khớp âm tiết Hán Nôm – Phiên âm (statistic.json)' : 'Tỉ lệ câu có số chữ Hán bằng số âm tiết'} từng văn bản, thấp nhất ở trên</h3>
+    ${sorted.map(x => `<div class="mr" data-c="${esc(x.code)}"><span>${esc(x.code)}</span>
+      <span class="tr"><i class="${val(x) < .98 ? 'lo' : ''}" style="width:${((val(x) ?? 0) * 100).toFixed(2)}%"></i></span>
+      <span>${pct(val(x))}</span><span class="e">${x.err ? x.err + ' lệch' : ''}${nFlags(x.code) ? ' ⚑' + nFlags(x.code) : ''}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- so sánh các nhóm ---------- */
+let SUMMARY = null;
+const pct1 = x => x == null ? '–' : (x * 100).toFixed(1).replace('.', ',') + '%';
+function groupName(id) {
+  const m = id.match(/nh[oó]m[\s_-]*(\d+)/i);
+  return { name: m ? 'Nhóm ' + m[1] : id, ids: (id.match(/\d{8}/g) || []).join(', ') };
+}
+function domainOf(vals) {
+  const v = vals.filter(x => x != null);
+  if (!v.length) return [0, 1];
+  const lo = Math.min(...v);
+  return [Math.max(0, Math.min(lo - .05, Math.floor(lo * 20) / 20)), 1];
+}
+function axis(dom) {
+  const [lo, hi] = dom, span = hi - lo, step = span > .3 ? .1 : span > .12 ? .05 : .02, out = [];
+  for (let t = Math.ceil(lo / step - 1e-9) * step; t <= hi + 1e-9; t += step) out.push(t);
+  return `<div class="ax">${out.map(t => `<span style="left:${((t - lo) / span * 100).toFixed(2)}%">${Math.round(t * 100)}</span>`).join('')}</div>`;
+}
+function dot(v, dom, lo, sub) {
+  if (v == null) return `<div class="m none"><span class="sm">${sub || 'không có dữ liệu'}</span></div>`;
+  const pos = t => ((t - dom[0]) / (dom[1] - dom[0]) * 100).toFixed(2), low = lo != null && v < lo;
+  return `<div class="m"><div class="track">${lo != null ? `<i class="tick" style="left:${pos(lo)}%"></i>` : ''}<b class="${low ? 'low' : ''}" style="left:${pos(v)}%"></b></div>
+    <span class="val${low ? ' low' : ''}">${pct1(v)}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
+}
+function vCompare() {
+  if (!SUMMARY) { loadSummary(); return '<p class="empty">Đang tính số liệu các nhóm. Lần đầu mỗi nhóm mất vài giây.</p>'; }
+  const R = SUMMARY.map(g => ({ g, a: g.stats?.d1 || {}, b: g.stats?.d2 || {}, n: groupName(g.id) }));
+  const ocrOf = r => r.a.ocrExact === 1 ? null : r.a.ocrCharAcc;
+  const D1 = domainOf(R.map(ocrOf)), D2 = domainOf(R.map(r => r.b.syllRate)), D3 = domainOf(R.map(r => r.b.countRate));
+  return `<div class="cmpw">
+  <h2>So sánh ${R.length} nhóm</h2>
+  <p class="lede">Mỗi chấm là một nhóm, đặt trên cùng một thang cho từng chỉ số. Ở hai chỉ số Dataset 2, vạch mảnh là ngưỡng 98% và chấm đỏ là nhóm nằm dưới ngưỡng. OCR khớp nhãn thấp không phải lỗi của nhóm: nó cho biết nhóm đã sửa tay nhiều so với OCR máy. Bấm vào một nhóm để mở bài của nhóm đó.</p>
+  <div class="cg head">
+    <div><button id="refreshCmp">Làm mới</button></div>
+    <div><h3>OCR khớp nhãn</h3><p>Dataset 1, tỉ lệ chữ trùng nhau</p>${axis(D1)}</div>
+    <div><h3>Khớp âm tiết</h3><p>Dataset 2, Hán Nôm với Phiên âm (statistic.json)</p>${axis(D2)}</div>
+    <div><h3>Câu đủ âm tiết</h3><p>Dataset 2, số chữ Hán bằng số âm tiết</p>${axis(D3)}</div>
+    <div class="sc"><h3>Điểm</h3><p>D1 / D2</p></div>
+  </div>
+  ${R.map(r => {
+    const { a, b, g, n } = r, warn = [];
+    if (a.ocrExact === 1) warn.push('Cột OCR trùng hoàn toàn với nhãn, nên không đo được độ chính xác OCR.');
+    if (a.emptyLabels) warn.push(`${num(a.emptyLabels)} patch có nhãn rỗng.`);
+    if (b.docs && !b.withStat) warn.push('Không nộp statistic.json của công cụ gióng hàng.');
+    if (b.emptyCells) warn.push(`${num(b.emptyCells)} câu thiếu Hán, phiên âm hoặc dịch nghĩa.`);
+    return `<div class="cg row" data-grp="${esc(g.id)}" tabindex="0" title="Mở ${esc(g.id)}">
+      <div class="who"><b>${esc(n.name)}</b>${n.ids ? `<span class="ids">${esc(n.ids)}</span>` : ''}
+        <span class="sz">${num(a.patches)} patch, ${num(b.sentences || b.alignRows)} câu</span>
+        ${warn.map(w => `<span class="wn">${esc(w)}</span>`).join('')}</div>
+      ${dot(ocrOf(r), D1, null, ocrOf(r) != null ? `${pct1(a.ocrExact)} patch khớp hoàn toàn` : 'không đo được')}
+      ${dot(b.syllRate, D2, .98, b.positions ? `${num(b.errors)} vị trí lệch trên ${num(b.positions)}` : 'nhóm không có statistic.json')}
+      ${dot(b.countRate, D3, .98, b.countRows ? `${num(b.countEqual)} trên ${num(b.countRows)} câu` : '')}
+      <div class="sc"><b>${esc(g.score?.d1 || '–')}</b><span>/</span><b>${esc(g.score?.d2 || '–')}</b>${g.reviewed ? `<span class="sz">${num(g.flags)} mẫu gắn cờ</span>` : '<span class="sz">chưa chấm</span>'}</div>
+    </div>`; }).join('')}
+  <div class="defs">
+   <p><b>OCR khớp nhãn</b>: số chữ chung giữa OCR máy và nhãn (dãy con chung dài nhất) chia cho số chữ của nhãn. Chữ MASK không tính, patch toàn MASK bị bỏ qua. Dòng phụ là tỉ lệ patch có OCR giống hệt nhãn.</p>
+   <p><b>Khớp âm tiết</b>: tổng match_count chia tổng alignment_positions trong statistic.json, gồm khớp trực tiếp và khớp nhờ chữ tương đồng. Chỉ có khi nhóm nộp file này.</p>
+   <p><b>Câu đủ âm tiết</b>: tỉ lệ câu có số chữ Hán bằng số âm tiết phiên âm. Tính được cho mọi nhóm, nhưng không xét âm có đúng chữ hay không.</p>
+   <p>Các nhóm dùng đơn vị dòng khác nhau, nên đọc số liệu cùng với mẫu.</p></div>
+  </div>`;
+}
+async function loadSummary() {
+  try { SUMMARY = await (await fetch('/api/summary')).json(); } catch (e) { SUMMARY = []; }
+  if (page === 'compare') render();
+}
+
+/* ---------- điều hướng ---------- */
+const V = { ocr: vOCR, align: vAlign, nghia: vNghia, text: vText, notes: vNotes, check: vCheck };
+let lastHash = null;
+function hash() {
+  lastHash = page === 'compare' ? 'so-sanh' : [gid, ds, cur?.code, cur ? tab : ''].filter(Boolean).map(encodeURIComponent).join('/');
+  if (location.hash.slice(1) !== lastHash) location.hash = lastHash;
+}
+function route() {
+  const raw = location.hash.slice(1);
+  if (raw === lastHash) return;
+  lastHash = raw;
+  if (raw === 'so-sanh') { page = 'compare'; SUMMARY = null; render(); return; }
+  const [g, d, c, t] = raw.split('/').map(decodeURIComponent);
+  if (!g || !GROUPS.some(x => x.id === g)) return;
+  if (g !== gid || !D) return loadGroup(g, { ds: d, code: c, tab: t });
+  page = 'group';
+  if (d && d !== ds && D[d]?.length) { ds = d; S = D[d]; show = 'all'; }
+  if (c) open(c, t); else { cur = null; tab = tabsOf()[0][0]; render(); }
+}
+window.addEventListener('hashchange', route);
+function render(keepScroll) {
+  const y = $('#view').scrollTop, ry = document.querySelector('#view .rows')?.scrollTop || 0;
+  if (page === 'compare') { cur = null; renderHead(); renderList(); renderProg(); $('#view').classList.remove('split'); $('#view').innerHTML = vCompare(); return; }
+  if (!D) return;
+  renderHead(); renderList(); renderProg();
+  $('#view').classList.toggle('split', !!cur && tab === 'ocr');
+  $('#view').innerHTML = cur ? V[tab](cur) : vOverview();
+  $('#view').scrollTop = keepScroll ? y : 0;
+  const rows = document.querySelector('#view .rows'); if (rows) rows.scrollTop = keepScroll ? ry : 0;
+  vInit();
+  if (sel) mark(sel, true);
+}
+function setDs(d) {
+  if (!D || !D[d].length) return;
+  ds = d; S = D[d]; tab = tabsOf()[0][0]; show = 'all'; sel = null; cur = null; page = 'group'; hash(); render();
+}
+function open(code, t, key) {
+  page = 'group';
+  cur = S.find(x => x.code === code) || null;
+  img = 0; sel = null;
+  if (t) tab = t; if (!tabsOf().some(([k]) => k === tab)) tab = tabsOf()[0][0];
+  if (cur && key && key[0] === 'p') { const p = cur.patches.find(p => p.id === key.slice(2)); if (p) img = p.img ?? 0; }
+  $('#side').classList.remove('open');
+  hash(); render();
+  document.querySelector('#list [aria-current=true]')?.scrollIntoView({ block: 'nearest' });
+  if (key) { const n = document.querySelector(`[data-key="${CSS.escape(key)}"]`); if (n) { mark(key); n.scrollIntoView({ block: 'center' }); } }
+}
+function mark(key, quiet) {
+  sel = key;
+  document.querySelectorAll('[data-key]').forEach(n => n.classList.toggle('on', n.dataset.key === key));
+  const svg = document.querySelector('#canvas svg');
+  if (!svg || !cur) return;
+  const p = key && key.startsWith('p:') ? cur.patches.find(q => q.id === key.slice(2)) : null;
+  const k = p && (p.img ?? 0) === img && p.box != null ? p.box : -1;
+  svg.querySelectorAll('polygon').forEach(q => q.classList.toggle('on', +q.dataset.box === k));
+  svg.classList.toggle('solo', k >= 0);
+  boxLabel(k >= 0 ? k : null);
+  if (k >= 0 && !quiet) vReveal(cur.images[img].boxes[k]);
+}
+
+/* ---------- trình xem ảnh ---------- */
+let vz = null, vDrag = null, vMoved = false;
+function vApply() {
+  const c = $('#canvas'); if (!c || !vz) return;
+  c.style.transform = `translate(${vz.tx}px,${vz.ty}px) scale(${vz.s})`;
+  $('#zlv').textContent = Math.round(vz.s / vz.fit * 100) + '%';
+}
+function vFit() {
+  const v = $('#viewer'), c = $('#canvas'), W = c.offsetWidth, H = c.offsetHeight;
+  const s = Math.min(v.clientWidth / W, v.clientHeight / H) * .97;
+  Object.assign(vz, { s, fit: s, tx: (v.clientWidth - W * s) / 2, ty: (v.clientHeight - H * s) / 2 });
+  vApply();
+}
+const vRO = new ResizeObserver(() => {
+  const v = $('#viewer'); if (!v || !vz || !v.clientWidth) return;
+  const atFit = vz.fit == null || Math.abs(vz.s - vz.fit) < 1e-6;
+  if (atFit) vFit(); else vApply();
+});
+function vInit() {
+  const v = $('#viewer'); if (!v) return;
+  const id = gid + '|' + cur.code + '|' + img;
+  if (!vz || vz.id !== id) { vz = { id }; vFit(); } else vApply();
+  vRO.disconnect(); vRO.observe(v);
+}
+function vZoom(f, cx, cy) {
+  const v = $('#viewer'); if (!v) return;
+  if (cx == null) { cx = v.clientWidth / 2; cy = v.clientHeight / 2; }
+  const s = Math.max(vz.fit * .5, Math.min(vz.fit * 14, vz.s * f)), k = s / vz.s;
+  vz.tx = cx - (cx - vz.tx) * k; vz.ty = cy - (cy - vz.ty) * k; vz.s = s; vApply();
+}
+function vReveal(pts) {
+  const v = $('#viewer'); if (!v || !pts) return;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs) * vz.s + vz.tx, x1 = Math.max(...xs) * vz.s + vz.tx, y0 = Math.min(...ys) * vz.s + vz.ty, y1 = Math.max(...ys) * vz.s + vz.ty;
+  const W = v.clientWidth, H = v.clientHeight, m = 40;
+  if (x0 >= m && x1 <= W - m && y0 >= m && y1 <= H - m) return;
+  vz.tx += x1 - x0 > W - 2 * m ? m - x0 : W / 2 - (x0 + x1) / 2;
+  vz.ty += y1 - y0 > H - 2 * m ? m - y0 : H / 2 - (y0 + y1) / 2;
+  vApply();
+}
+function boxLabel(k) {
+  const L = $('#blabel'); if (!L) return;
+  if (k == null) { L.hidden = true; return; }
+  const im = cur.images[img], p = cur.byBox[img][k], pts = im.boxes[k];
+  if (!p || !pts) { L.hidden = true; return; }
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), bw = x1 - x0, bh = y1 - y0;
+  const [W, H] = im.size || [0, 0], ch = toks(p.text), n = Math.max(1, ch.length), vert = bh >= bw;
+  let st;
+  if (vert) {
+    const fs = Math.max(8, Math.min(bw * .95, bh / n * .95)), lw = fs * 1.3, gap = Math.max(3, bw * .2);
+    let x = x0 - gap - lw; if (x < 0) x = x1 + gap;
+    st = `left:${x}px;top:${y0}px;width:${lw}px;height:${bh}px;font-size:${fs}px`;
+  } else {
+    const fs = Math.max(8, Math.min(bh * .95, bw / n * .95)), lh = fs * 1.35, gap = Math.max(3, bh * .2);
+    let y = y1 + gap; if (y + lh > H) y = y0 - gap - lh;
+    st = `left:${x0}px;top:${y}px;width:${bw}px;height:${lh}px;font-size:${fs}px`;
+  }
+  L.className = 'blabel ' + (vert ? 'v' : 'h');
+  L.style.cssText = st;
+  L.innerHTML = ch.map(c => `<span>${c.includes('MASK') ? '□' : esc(c)}</span>`).join('');
+  L.hidden = false;
+}
+document.addEventListener('wheel', e => {
+  const v = e.target.closest('#viewer'); if (!v || !vz) return;
+  e.preventDefault();
+  const r = v.getBoundingClientRect();
+  vZoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+document.addEventListener('pointerdown', e => {
+  const v = e.target.closest('#viewer'); if (!v || e.button !== 0 || e.target.closest('button')) return;
+  vDrag = { x: e.clientX, y: e.clientY, tx: vz.tx, ty: vz.ty }; vMoved = false;
+});
+document.addEventListener('pointermove', e => {
+  if (!vDrag) return;
+  const dx = e.clientX - vDrag.x, dy = e.clientY - vDrag.y;
+  if (!vMoved && Math.hypot(dx, dy) < 4) return;
+  vMoved = true; $('#viewer')?.classList.add('drag');
+  vz.tx = vDrag.tx + dx; vz.ty = vDrag.ty + dy; vApply();
+});
+document.addEventListener('pointerup', () => { vDrag = null; $('#viewer')?.classList.remove('drag'); });
+function toggleFlag(k) {
+  const f = rec(cur.code).flags;
+  if (k in f) delete f[k]; else f[k] = '';
+  save(); sel = k; render(true);
+  if (k in f) document.querySelector(`[data-fnote="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+}
+
+/* ---------- sự kiện ---------- */
+document.addEventListener('click', e => {
+  if (e.target.closest('#viewer')) {
+    if (vMoved) { vMoved = false; return; }
+    const z = e.target.closest('[data-z]');
+    if (z) { if (z.dataset.z === 'fit') vFit(); else vZoom(z.dataset.z === 'in' ? 1.4 : 1 / 1.4); return; }
+    if (!e.target.closest('polygon')) { mark(null); return; }
+  }
+  if (e.target.id === 'refreshCmp') { SUMMARY = null; return render(); }
+  const t = e.target.closest('button,[data-c],[data-go],[data-grp],polygon,[data-key]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.grp) return loadGroup(d.grp);
+  if (d.ds) return setDs(d.ds);
+  if (d.go) { const [c, tb, k] = d.go.split('|'); return open(c, tb, k); }
+  if (d.c !== undefined) return open(d.c);
+  if (d.t) { tab = d.t; show = 'all'; hash(); return render(); }
+  if (d.img !== undefined) { img = +d.img; return render(); }
+  if (d.show) { show = d.show; return render(); }
+  if (d.act === 'menu') return toggleSide();
+  if (d.flag) return toggleFlag(d.flag);
+  if (d.f) {
+    filter = d.f;
+    document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', b === t));
+    return renderList();
+  }
+  if (t.tagName === 'polygon') {
+    const p = cur.byBox[img][+d.box]; if (!p) return;
+    mark('p:' + p.id); document.getElementById('r' + p.i)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+  }
+  if (d.key && !e.target.closest('input')) mark(d.key);
+});
+$('#home').onclick = () => { if (!D) return; page = 'group'; cur = null; $('#side').classList.remove('open'); hash(); render(); };
+$('#cmpBtn').onclick = () => { page = 'compare'; SUMMARY = null; $('#side').classList.remove('open'); hash(); render(); };
+$('#grp').onchange = e => loadGroup(e.target.value);
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') return renderList();
+  if (!G) return;
+  if (t.id === 'gscore') { G.meta[ds].score = t.value; persist(); }
+  if (t.id === 'gnote') { G.meta[ds].note = t.value; persist(); }
+  if (t.dataset.fnote && cur) { rec(cur.code).flags[t.dataset.fnote] = t.value; persist(); }
+});
+document.addEventListener('change', e => { if (e.target.dataset.fnote) renderList(); });
+document.addEventListener('mouseover', e => {
+  document.querySelectorAll('.hv').forEach(n => n.classList.remove('hv'));
+  const s = e.target.closest('.al [data-i]');
+  if (s) s.closest('.al').querySelectorAll(`[data-i="${s.dataset.i}"]`).forEach(n => n.classList.add('hv'));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset?.grp) { loadGroup(e.target.dataset.grp); return; }
+  if (e.target.closest('input,textarea,select')) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.key === 'Escape' && sel) { mark(null); return; }
+  if (e.key === '[') { toggleSide(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || page !== 'group' || !S.length) return;
+  const i = cur ? S.indexOf(cur) : -1;
+  if (e.key === 'ArrowDown') { e.preventDefault(); open(S[Math.min(S.length - 1, i + 1)].code); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); open(S[Math.max(0, i - 1)].code); }
+  else if ((e.key === 'j' || e.key === 'k') && cur) {
+    const rows = [...document.querySelectorAll('#view [data-key]')];
+    let j = rows.findIndex(n => n.dataset.key === sel);
+    j = e.key === 'j' ? Math.min(rows.length - 1, j + 1) : Math.max(0, j - 1);
+    if (rows[j]) { mark(rows[j].dataset.key); rows[j].scrollIntoView({ block: 'center' }); }
+  }
+  else if ((e.key === 'f' || e.key === 'F') && cur && sel && document.querySelector(`[data-key="${CSS.escape(sel)}"]`)) { e.preventDefault(); toggleFlag(sel); }
+  else if (cur && /^[1-6]$/.test(e.key) && tabsOf()[+e.key - 1]) { tab = tabsOf()[+e.key - 1][0]; show = 'all'; hash(); render(); }
+});
+
+/* ---------- xuất / nhập ---------- */
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#exportCsv').onclick = () => {
+  if (!D) return;
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['nhom', 'dataset', 'don_vi', 'loai_mau', 'ma_mau', 'noi_dung_mau', 'ghi_loi']];
+  for (const d of ['d1', 'd2']) for (const f of flagRows(d)) rows.push([gid, DS[d].name, f.x.code, DS[d].kinds[f.k[0]], f.k.slice(2), f.what, f.v]);
+  download(`cham_bai_${gid}.csv`, '﻿' + rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
+};
+$('#exportJson').onclick = () => G && download(`cham_bai_${gid}_saoluu.json`, JSON.stringify(G, null, 1), 'application/json');
+$('#importJson').onclick = () => G && $('#importFile').click();
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d.d1 && !d.d2) throw 0;
+    G = { ...emptyG(), ...d, meta: { ...emptyG().meta, ...(d.meta || {}) } };
+    save(); render();
+  } catch (err) { alert('Tệp sao lưu không hợp lệ'); }
+  e.target.value = '';
+};
+
+/* ---------- tải nhóm ---------- */
+function migrateOld() {
+  // dữ liệu chấm của bản trang cũ (một nhóm) còn trong trình duyệt: nhận vào nhóm có cùng mã đơn vị
+  const raw = localStorage.getItem('cv11-review-v2'); if (!raw) return false;
+  try {
+    const old = JSON.parse(raw), codes = [...Object.keys(old.d1 || {}), ...Object.keys(old.d2 || {})];
+    if (!codes.length) return false;
+    const mine = new Set([...D.d1, ...D.d2].map(x => x.code));
+    if (codes.filter(c => mine.has(c)).length < codes.length / 2) return false;
+    for (const d of ['d1', 'd2']) for (const [c, r] of Object.entries(old[d] || {})) if (Object.keys(r.flags || {}).length) G[d][c] = { flags: r.flags };
+    localStorage.setItem('cv11-review-v2-migrated', raw); localStorage.removeItem('cv11-review-v2');
+    return true;
+  } catch (e) { return false; }
+}
+async function loadGroup(id, want = {}) {
+  if (!id) return;
+  if (saveTimer) { clearTimeout(saveTimer); await pushServer(); }
+  gid = id; D = null; cur = null; page = 'group'; renderGroupSelect();
+  $('#head').innerHTML = ''; $('#list').innerHTML = '';
+  $('#view').classList.remove('split');
+  $('#view').innerHTML = `<p class="empty">Đang đọc bài nhóm ${esc(id)}… (lần đầu có thể mất vài giây)</p>`;
+  $('#savest').textContent = '';
+  try {
+    const [g, r] = await Promise.all([
+      fetch('/api/group/' + encodeURIComponent(id)).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); }),
+      fetch('/api/review/' + encodeURIComponent(id)).then(x => x.ok ? x.json() : {}),
+    ]);
+    if (gid !== id) return;
+    D = g; prepare();
+    G = emptyG();
+    let fromServer = r && (r.d1 || r.d2);
+    const local = JSON.parse(localStorage.getItem('cham-' + id) || 'null');
+    const src = fromServer ? r : local;
+    if (src) G = { ...G, ...src, meta: { ...G.meta, ...(src.meta || {}) } };
+    delete G.what; delete G.savedAt;
+    if ((!fromServer && local) || (!src && migrateOld())) persist();
+    else if (fromServer) $('#savest').textContent = `Đã lưu trước đó: ${(r.savedAt || '').replace('T', ' ').slice(0, 16)}`;
+    ds = want.ds && D[want.ds].length ? want.ds : D.d1.length ? 'd1' : 'd2';
+    S = D[ds]; tab = tabsOf()[0][0]; show = 'all';
+    if (want.code && S.some(x => x.code === want.code)) open(want.code, want.tab);
+    else { hash(); render(); }
+  } catch (e) {
+    $('#view').innerHTML = `<p class="empty">Không đọc được bài nhóm ${esc(id)}: ${esc(e.message)}</p>`;
+  }
+}
+async function boot() {
+  try { GROUPS = await (await fetch('/api/groups')).json(); }
+  catch (e) {
+    $('#progtxt').textContent = '';
+    $('#view').innerHTML = '<p class="empty">Trang cần chạy qua máy chủ cục bộ. Mở Terminal tại thư mục dự án và chạy: <code>python3 review-site/serve.py</code>, rồi mở http://localhost:8765</p>';
+    return;
+  }
+  renderGroupSelect();
+  if (!GROUPS.length) {
+    $('#progtxt').textContent = '';
+    $('#view').innerHTML = '<p class="empty">Chưa có nhóm nào. Thả thư mục bài nộp của mỗi nhóm (hoặc file .zip) vào <code>review-data/</code> rồi tải lại trang.</p>';
+    return;
+  }
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'so-sanh') { gid = GROUPS[0].id; page = 'compare'; renderGroupSelect(); render(); loadGroupQuiet(); return; }
+  const [g, d, c, t] = h.split('/');
+  const pick = GROUPS.find(x => x.id === g)?.id || localStorage.getItem('cham-last') || GROUPS[0].id;
+  loadGroup(GROUPS.some(x => x.id === pick) ? pick : GROUPS[0].id, { ds: d, code: c, tab: t });
+}
+async function loadGroupQuiet() { const keep = page; await loadGroup(gid); if (keep === 'compare') { page = 'compare'; hash(); render(); } }
+window.addEventListener('pagehide', () => {
+  if (!saveTimer || !gid) return;
+  fetch('/api/review/' + encodeURIComponent(gid), { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...G, what: { d1: whatMap('d1'), d2: whatMap('d2') } }) });
+});
+new MutationObserver(() => gid && localStorage.setItem('cham-last', gid)).observe($('#grp'), { childList: true });
+boot();
+}
+</script>
+</body>
+</html>
